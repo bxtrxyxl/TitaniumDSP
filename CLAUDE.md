@@ -54,7 +54,7 @@ Only `bxtrxyxl` is active now; a second author folder will be added later.
 ## 5. Definition of done for a plugin task
 1. Reference measurements saved and compared with the model in unit tests (tolerances documented).
 2. `cargo test --workspace` passes.
-3. Build the bundle: `cargo build --release --profile release-plugin -p bundle-entry`, then copy
+3. Build the bundle: `cargo build --profile release-plugin -p bundle-entry`, then copy
    `target/release-plugin/studio_bundle.dll` to `StudioBundle.clap` (in `dist/`) and run
    `clap-validator validate dist/StudioBundle.clap` — must pass without errors.
 4. Update `specs/studio-bundle/tasks.md` (mark items one by one) and `STATE.md`.
