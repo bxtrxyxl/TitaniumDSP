@@ -1,0 +1,17 @@
+[package]
+name = "bundle-entry"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Single-file multi-plugin CLAP bundle entry (StudioBundle.clap)"
+
+[lib]
+name = "studio_bundle"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+clap-sys = { workspace = true }
+khs-stereo = { path = "../../plugins/bxtrxyxl/khs-stereo" }
+khs-bitcrush = { path = "../../plugins/bxtrxyxl/khs-bitcrush" }
+khs-distortion = { path = "../../plugins/bxtrxyxl/khs-distortion" }

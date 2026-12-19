@@ -1,0 +1,31 @@
+# StudioBundle — задачи
+
+## Фаза 2 — инфраструктура
+- [x] Git-репозиторий и Cargo Workspace
+- [x] `crates/dsp-core`: оверсэмплер, DC-blocker, шейперы, M/S, тесты
+- [x] `crates/ui-oled`: тема и компоненты Material OLED + build helper
+- [x] `crates/bundle-entry`: единая мультиплагиновая CLAP-фабрика
+- [x] `tools/bundle-sync`: атомарное обновление из GitHub Releases
+- [x] `tools/analyzer`: стенд замеров VST3-референсов
+- [x] `.github/CODEOWNERS`, `.github/workflows/release-bundle.yml`
+- [x] `scripts/fork-plugin.ps1`, `scripts/setup-github.ps1`, `scripts/setup-clap-dir.ps1`
+- [x] `AGENTS.md` и `CLAUDE.md`
+- [x] `specs/studio-bundle/*`, `STATE.md`
+
+## Фаза 3 — плагины (первые)
+- [x] `khs-stereo`: замеры референса, DSP, UI, тесты
+- [x] `khs-bitcrush`: замеры референса, DSP, UI, тесты
+- [x] `khs-distortion`: замеры референса, DSP, UI, тесты
+- [x] Сборка `StudioBundle.clap`, `cargo test --workspace`, `clap-validator`
+
+## Следующие волны
+- [ ] kHs Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor
+- [ ] kHs Pitch Shifter, Tape Stop, Reverser, Convolver
+- [ ] Fresh Air, MicroShift
+- [ ] Ozone 12 (модули, кроме Maximizer), RX 11 (De-ess, Spectral De-noise, Voice De-noise)
+- [ ] Cramit PE, Pro-C 2, Pro-L 2, Pro-Q 4, soothe2
+- [ ] Valhalla Room / VintageVerb / Shimmer / Delay, Blackhole, EchoBoy, Crystallizer, Decapitator
+- [ ] RC-20, Cassette, VTM, Saturn 2, ShaperBox 3, Thermal, Portal, autochroma, Chroma
+- [ ] Auto-Tune Pro, Gross Beat, Pitch Shifter (FL), Transient Processor (FL)
+- [ ] Кастомизация темы (акцент/фон/контраст), frame-sync 60/120 Гц
+- [ ] Синтезаторы (позже)

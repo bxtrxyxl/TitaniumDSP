@@ -1,0 +1,69 @@
+name: release-bundle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-bundle
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Test workspace
+        run: cargo test --workspace --locked
+
+      - name: Build StudioBundle.clap
+        shell: pwsh
+        run: |
+          cargo build --release --profile release-plugin --locked -p bundle-entry
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/release-plugin/studio_bundle.dll" "dist/StudioBundle.clap" -Force
+          Get-FileHash "dist/StudioBundle.clap" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash.ToLower())  StudioBundle.clap"
+          } | Set-Content -Encoding ascii "dist/StudioBundle.clap.sha256"
+
+      - name: Validate bundle with clap-validator
+        shell: pwsh
+        run: |
+          cargo install --git https://github.com/lxndrbe/clap-validator --rev f806ebaa06c7179889778bfbd1ee98b92639715c --locked clap-validator
+          clap-validator validate "dist/StudioBundle.clap"
+
+      - name: Build bundle-sync.exe
+        shell: pwsh
+        run: |
+          cargo build --release --locked -p bundle-sync
+          Copy-Item "target/release/bundle-sync.exe" "dist/bundle-sync.exe" -Force
+
+      - name: Publish / update "latest" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: StudioBundle latest
+          body: |
+            Automatic build from `${{ github.sha }}`.
+            - `StudioBundle.clap` — multi-plugin CLAP bundle (Windows x64)
+            - `bundle-sync.exe` — atomic updater (downloads this release into the CLAP folder)
+          files: |
+            dist/StudioBundle.clap
+            dist/StudioBundle.clap.sha256
+            dist/bundle-sync.exe
+          make_latest: true
+          overwrite_files: true

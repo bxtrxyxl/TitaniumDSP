@@ -1,0 +1,37 @@
+// Minimal outlined button with optional active (selected) state.
+
+import { OledTheme } from "theme.slint";
+
+export component OledButton inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <string> text: "";
+    in property <color> accent: OledTheme.accent;
+
+    callback clicked();
+
+    height: 26px;
+    background: root.checked ? root.accent : OledTheme.surface-2;
+    border-radius: OledTheme.radius-sm;
+    border-width: 1px;
+    border-color: root.checked ? root.accent : (touch.has-hover ? OledTheme.outline-active : OledTheme.outline);
+
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-label;
+        font-weight: 600;
+        color: root.checked ? OledTheme.accent-contrast : OledTheme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    touch := TouchArea {
+        width: parent.width;
+        height: parent.height;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

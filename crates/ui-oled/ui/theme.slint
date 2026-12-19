@@ -1,0 +1,41 @@
+// Material OLED True Black tokens for StudioBundle (@oled).
+// Pure black canvas, near-black surfaces, 1px hairline outlines, thin vector controls.
+// `accent` is switchable by the host app (default pure white); service colors are used
+// only where they carry meaning (EQ band dots, badges, curves).
+
+export global OledTheme {
+    // --- surfaces ---
+    in-out property <color> bg: #000000;
+    in-out property <color> surface: #0a0a0a;
+    in-out property <color> surface-2: #0e0e0e;
+    in-out property <color> outline: #1e1e1e;
+    in-out property <color> outline-active: #333333;
+
+    // --- type ---
+    in-out property <color> text: #ededed;
+    in-out property <color> text-muted: #737373;
+
+    // --- accent (user-selectable; default monochrome) ---
+    in-out property <color> accent: #ffffff;
+    in-out property <color> accent-contrast: #000000;
+
+    // --- service colors (meaningful data only) ---
+    out property <color> accent-cyan: #22d3ee;
+    out property <color> accent-indigo: #818cf8;
+    out property <color> accent-amber: #fbbf24;
+    out property <color> accent-rose: #fb7185;
+    out property <color> accent-emerald: #34d399;
+
+    // --- shape ---
+    out property <length> radius-sm: 6px;
+    out property <length> radius-md: 8px;
+
+    // --- type scale ---
+    out property <length> font-title: 14px;
+    out property <length> font-label: 10px;
+    out property <length> font-value: 12px;
+    out property <length> font-mono: 11px;
+
+    out property <string> font-sans: "Noto Sans";
+    out property <string> font-mono-family: "JetBrains Mono";
+}

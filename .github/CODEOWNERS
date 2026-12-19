@@ -1,0 +1,11 @@
+# StudioBundle code ownership.
+# Each author owns only their own plugin directory. Shared infrastructure is owned by the maintainer.
+# When the second author joins, add:  /plugins/<friend_username>/ @<friend_username>
+# and add them to shared paths if they become a maintainer.
+
+*                       @bxtrxyxl
+/plugins/bxtrxyxl/      @bxtrxyxl
+/crates/                @bxtrxyxl
+/tools/                 @bxtrxyxl
+/scripts/               @bxtrxyxl
+/.github/               @bxtrxyxl

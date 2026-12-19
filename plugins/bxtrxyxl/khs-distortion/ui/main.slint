@@ -1,0 +1,166 @@
+// kHs Distortion reference — StudioBundle Material OLED True Black editor.
+import { OledTheme, OledPanel, OledEncoder, OledSlider, OledToggle, OledButton, OledHeader, PluginFooter } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 640px;
+    preferred-height: 400px;
+    min-width: 640px;
+    min-height: 400px;
+    background: OledTheme.bg;
+    default-font-family: "Noto Sans";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <float> p-drive: 6.02;
+    in-out property <float> p-bias: 0.0;
+    in-out property <float> p-spread: 0.0;
+    in-out property <float> p-dynamics: 50.0;
+    in-out property <float> p-mix: 100.0;
+    in-out property <bool> p-dc: true;
+    in-out property <int> p-type: 0;
+
+    callback bypass-changed(bool);
+    callback drive-changed(float);
+    callback bias-changed(float);
+    callback spread-changed(float);
+    callback dynamics-changed(float);
+    callback mix-changed(float);
+    callback dc-changed(bool);
+    callback type-changed(float);
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        OledHeader {
+            title: "kHs Distortion";
+            subtitle: "overdrive · saturate · foldback · sine · hard clip · quantize";
+        }
+
+        OledPanel {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 10px;
+
+                HorizontalLayout {
+                    spacing: 4px;
+                    alignment: space-around;
+
+                    OledEncoder {
+                        label: "DRIVE";
+                        minimum: -6.02;
+                        maximum: 20.0;
+                        value <=> root.p-drive;
+                        value-text: (root.p-drive >= 0 ? "+" : "") + round(root.p-drive * 100) / 100 + " dB";
+                        changed(v) => { root.drive-changed(v); }
+                    }
+
+                    OledEncoder {
+                        label: "BIAS";
+                        minimum: -100.0;
+                        maximum: 100.0;
+                        bipolar: true;
+                        value <=> root.p-bias;
+                        value-text: (root.p-bias >= 0 ? "+" : "") + round(root.p-bias) + " %";
+                        changed(v) => { root.bias-changed(v); }
+                    }
+
+                    OledEncoder {
+                        label: "SPREAD";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-spread;
+                        value-text: round(root.p-spread) + " %";
+                        changed(v) => { root.spread-changed(v); }
+                    }
+
+                    OledEncoder {
+                        label: "MIX";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-mix;
+                        value-text: round(root.p-mix) + " %";
+                        changed(v) => { root.mix-changed(v); }
+                    }
+                }
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 4px;
+                    alignment: center;
+
+                    OledSlider {
+                        label: "DYNAMICS";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-dynamics;
+                        value-text: round(root.p-dynamics) + " %";
+                        changed(v) => { root.dynamics-changed(v); }
+                    }
+
+                    OledToggle {
+                        label: "DC Filter";
+                        checked <=> root.p-dc;
+                        toggled(v) => { root.dc-changed(v); }
+                    }
+
+                    OledToggle {
+                        label: "Bypass";
+                        checked <=> root.p-bypass;
+                        toggled(v) => { root.bypass-changed(v); }
+                    }
+                }
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 6px;
+
+            OledButton {
+                text: "OVERDRIVE";
+                horizontal-stretch: 1;
+                checked: root.p-type == 0;
+                clicked => { root.p-type = 0; root.type-changed(0.0); }
+            }
+            OledButton {
+                text: "SATURATE";
+                horizontal-stretch: 1;
+                checked: root.p-type == 1;
+                clicked => { root.p-type = 1; root.type-changed(1.0); }
+            }
+            OledButton {
+                text: "FOLDBACK";
+                horizontal-stretch: 1;
+                checked: root.p-type == 2;
+                clicked => { root.p-type = 2; root.type-changed(2.0); }
+            }
+            OledButton {
+                text: "SINE";
+                horizontal-stretch: 1;
+                checked: root.p-type == 3;
+                clicked => { root.p-type = 3; root.type-changed(3.0); }
+            }
+            OledButton {
+                text: "HARD CLIP";
+                horizontal-stretch: 1;
+                checked: root.p-type == 4;
+                clicked => { root.p-type = 4; root.type-changed(4.0); }
+            }
+            OledButton {
+                text: "QUANTIZE";
+                horizontal-stretch: 1;
+                checked: root.p-type == 5;
+                clicked => { root.p-type = 5; root.type-changed(5.0); }
+            }
+        }
+
+        PluginFooter {
+            author: "bxtrxyxl";
+            version: "0.1.0";
+        }
+    }
+}

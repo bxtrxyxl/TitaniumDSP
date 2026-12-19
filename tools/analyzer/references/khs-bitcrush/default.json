@@ -1,0 +1,504 @@
+{
+  "name": "khs-bitcrush",
+  "plugin_path": "C:\\Program Files\\Common Files\\VST3\\kiloHearts\\kHs Bitcrush.vst3",
+  "measured_at": "2026-12-19T17:51:56",
+  "sample_rate": 48000,
+  "params": {},
+  "metadata": [
+    {
+      "key": "bypass",
+      "name": "Bypass",
+      "raw_value": 0.0,
+      "display_value": "False",
+      "type": "bool",
+      "range": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "valid_count": 2,
+      "valid_sample": [
+        "False",
+        "True"
+      ],
+      "units": null
+    },
+    {
+      "key": "rate",
+      "name": "Rate",
+      "raw_value": 0.6402819156646729,
+      "display_value": "6000.0",
+      "type": "float",
+      "range": [
+        172.0,
+        44100.0,
+        null
+      ],
+      "valid_count": 951,
+      "valid_sample": [
+        "172.0",
+        "173.0",
+        "174.0",
+        "...",
+        "43900.0",
+        "44100.0"
+      ],
+      "units": "Hz"
+    },
+    {
+      "key": "bits",
+      "name": "Bits",
+      "raw_value": 1.0,
+      "display_value": "16.0",
+      "type": "float",
+      "range": [
+        1.0,
+        16.0,
+        null
+      ],
+      "valid_count": 1001,
+      "valid_sample": [
+        "1.0",
+        "1.01",
+        "1.03",
+        "...",
+        "15.99",
+        "16.0"
+      ],
+      "units": null
+    },
+    {
+      "key": "adc_quality",
+      "name": "ADC Quality",
+      "raw_value": 1.0,
+      "display_value": "100.0",
+      "type": "float",
+      "range": [
+        0.0,
+        100.0,
+        null
+      ],
+      "valid_count": 191,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "99.0",
+        "100.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "dac_quality",
+      "name": "DAC Quality",
+      "raw_value": 0.0,
+      "display_value": "0.0",
+      "type": "float",
+      "range": [
+        0.0,
+        100.0,
+        null
+      ],
+      "valid_count": 191,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "99.0",
+        "100.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "dither",
+      "name": "Dither",
+      "raw_value": 0.0,
+      "display_value": "0.0",
+      "type": "float",
+      "range": [
+        0.0,
+        100.0,
+        null
+      ],
+      "valid_count": 191,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "99.0",
+        "100.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "quantize",
+      "name": "Quantize",
+      "raw_value": 1.0,
+      "display_value": "100.0",
+      "type": "float",
+      "range": [
+        0.0,
+        100.0,
+        null
+      ],
+      "valid_count": 191,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "99.0",
+        "100.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "mix",
+      "name": "Mix",
+      "raw_value": 1.0,
+      "display_value": "100.0",
+      "type": "float",
+      "range": [
+        0.0,
+        100.0,
+        null
+      ],
+      "valid_count": 191,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "99.0",
+        "100.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "midi",
+      "name": "MIDI",
+      "raw_value": 0.0,
+      "display_value": "",
+      "type": "str",
+      "range": [
+        null,
+        null,
+        null
+      ],
+      "valid_count": 1,
+      "valid_sample": [
+        ""
+      ],
+      "units": null
+    }
+  ],
+  "impulse": {
+    "peak": 0.04831,
+    "peak_db": -20.299,
+    "first_peak_sample": 6,
+    "magnitude": [
+      {
+        "freq": 20,
+        "db": -0.209
+      },
+      {
+        "freq": 31.5,
+        "db": -0.209
+      },
+      {
+        "freq": 50,
+        "db": -0.21
+      },
+      {
+        "freq": 80,
+        "db": -0.211
+      },
+      {
+        "freq": 125,
+        "db": -0.213
+      },
+      {
+        "freq": 200,
+        "db": -0.218
+      },
+      {
+        "freq": 315,
+        "db": -0.231
+      },
+      {
+        "freq": 500,
+        "db": -0.266
+      },
+      {
+        "freq": 800,
+        "db": -0.36
+      },
+      {
+        "freq": 1250,
+        "db": -0.612
+      },
+      {
+        "freq": 2000,
+        "db": -1.546
+      },
+      {
+        "freq": 3150,
+        "db": -26.886
+      },
+      {
+        "freq": 5000,
+        "db": -14.423
+      },
+      {
+        "freq": 8000,
+        "db": -13.562
+      },
+      {
+        "freq": 12500,
+        "db": -28.164
+      },
+      {
+        "freq": 16000,
+        "db": -19.535
+      },
+      {
+        "freq": 20000,
+        "db": -32.525
+      }
+    ],
+    "phase": [
+      {
+        "freq": 20,
+        "deg": -1.98
+      },
+      {
+        "freq": 31.5,
+        "deg": -3.06
+      },
+      {
+        "freq": 50,
+        "deg": -4.94
+      },
+      {
+        "freq": 80,
+        "deg": -7.91
+      },
+      {
+        "freq": 125,
+        "deg": -12.36
+      },
+      {
+        "freq": 200,
+        "deg": -19.78
+      },
+      {
+        "freq": 315,
+        "deg": -31.21
+      },
+      {
+        "freq": 500,
+        "deg": -49.74
+      },
+      {
+        "freq": 800,
+        "deg": -80.49
+      },
+      {
+        "freq": 1250,
+        "deg": -129.59
+      },
+      {
+        "freq": 2000,
+        "deg": 127.54
+      },
+      {
+        "freq": 3150,
+        "deg": 52.15
+      },
+      {
+        "freq": 5000,
+        "deg": 1.96
+      },
+      {
+        "freq": 8000,
+        "deg": -155.63
+      },
+      {
+        "freq": 12500,
+        "deg": 92.41
+      },
+      {
+        "freq": 16000,
+        "deg": -119.48
+      },
+      {
+        "freq": 20000,
+        "deg": 170.43
+      }
+    ],
+    "rms_tail": 0.0
+  },
+  "tone_1k": {
+    "freq": 1000.0,
+    "amp": 0.25,
+    "fundamental_db": -12.446,
+    "gain_db_vs_input": -0.405,
+    "rms_out": 0.175302,
+    "thd_percent": 24.6071,
+    "harmonics_db": [
+      {
+        "h": 2,
+        "freq": 2000.0,
+        "db": -139.6
+      },
+      {
+        "h": 3,
+        "freq": 3000.0,
+        "db": -169.21
+      },
+      {
+        "h": 4,
+        "freq": 4000.0,
+        "db": -145.43
+      },
+      {
+        "h": 5,
+        "freq": 5000.0,
+        "db": -13.97
+      },
+      {
+        "h": 6,
+        "freq": 6000.0,
+        "db": -189.13
+      },
+      {
+        "h": 7,
+        "freq": 7000.0,
+        "db": -16.89
+      },
+      {
+        "h": 8,
+        "freq": 8000.0,
+        "db": -151.3
+      }
+    ],
+    "nonharmonic_residual": 2.2282
+  },
+  "gains": [
+    {
+      "freq": 50,
+      "gain_db": -0.001
+    },
+    {
+      "freq": 100,
+      "gain_db": -0.004
+    },
+    {
+      "freq": 440,
+      "gain_db": -0.078
+    },
+    {
+      "freq": 1000,
+      "gain_db": -0.405
+    },
+    {
+      "freq": 4000,
+      "gain_db": -59.281
+    },
+    {
+      "freq": 10000,
+      "gain_db": -59.07
+    },
+    {
+      "freq": 16000,
+      "gain_db": -68.606
+    }
+  ],
+  "envelope": {
+    "amp": 0.5,
+    "freq": 1000.0,
+    "window_ms": 5,
+    "hop_ms": 10,
+    "peak_env": 0.350668,
+    "env": [
+      0.337679,
+      0.350668,
+      0.350667,
+      0.350666,
+      0.350665,
+      0.350664,
+      0.350663,
+      0.350663,
+      0.350662,
+      0.350661,
+      0.35066,
+      0.350659,
+      0.350658,
+      0.350657,
+      0.350656,
+      0.350655,
+      0.350655,
+      0.350653,
+      0.350652,
+      0.350652,
+      0.350651,
+      0.35065,
+      0.350649,
+      0.350648,
+      0.350647,
+      0.094116,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}

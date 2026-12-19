@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+tools/analyzer/.venv/
+tools/analyzer/out/
+*.clap
+!docs/examples/*.clap
+.idea/
+.vscode/

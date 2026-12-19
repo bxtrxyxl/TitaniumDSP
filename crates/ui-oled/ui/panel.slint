@@ -1,0 +1,17 @@
+// Surface card: #0A0A0A / #0E0E0E, 1px #1E1E1E outline (#333333 when active/hover), 8px radius.
+// Accepts children through `@children`.
+
+import { OledTheme } from "theme.slint";
+
+export component OledPanel inherits Rectangle {
+    in property <bool> active: false;
+    in property <bool> raised: false;
+    in property <color> fill: root.raised ? OledTheme.surface-2 : OledTheme.surface;
+
+    background: root.fill;
+    border-radius: OledTheme.radius-md;
+    border-width: 1px;
+    border-color: root.active ? OledTheme.outline-active : OledTheme.outline;
+
+    @children
+}

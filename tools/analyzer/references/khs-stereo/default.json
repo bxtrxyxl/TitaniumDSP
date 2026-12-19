@@ -1,0 +1,416 @@
+{
+  "name": "khs-stereo",
+  "plugin_path": "C:\\Program Files\\Common Files\\VST3\\kiloHearts\\kHs Stereo.vst3",
+  "measured_at": "2026-12-19T17:51:55",
+  "sample_rate": 48000,
+  "params": {},
+  "metadata": [
+    {
+      "key": "bypass",
+      "name": "Bypass",
+      "raw_value": 0.0,
+      "display_value": "False",
+      "type": "bool",
+      "range": [
+        0.0,
+        1.0,
+        1.0
+      ],
+      "valid_count": 2,
+      "valid_sample": [
+        "False",
+        "True"
+      ],
+      "units": null
+    },
+    {
+      "key": "width",
+      "name": "Width",
+      "raw_value": 0.5,
+      "display_value": "100.0",
+      "type": "float",
+      "range": [
+        0.0,
+        600.0,
+        null
+      ],
+      "valid_count": 620,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "598.0",
+        "600.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "pan",
+      "name": "Pan",
+      "raw_value": 0.5,
+      "display_value": "<C>",
+      "type": "str",
+      "range": [
+        null,
+        null,
+        null
+      ],
+      "valid_count": 203,
+      "valid_sample": [
+        "100 % L",
+        "99 % L",
+        "98 % L",
+        "...",
+        "99 % R",
+        "100 % R"
+      ],
+      "units": null
+    },
+    {
+      "key": "mid",
+      "name": "Mid",
+      "raw_value": 1.0,
+      "display_value": "100.0",
+      "type": "float",
+      "range": [
+        0.0,
+        100.0,
+        null
+      ],
+      "valid_count": 191,
+      "valid_sample": [
+        "0.0",
+        "0.1",
+        "0.2",
+        "...",
+        "99.0",
+        "100.0"
+      ],
+      "units": "%"
+    },
+    {
+      "key": "midi",
+      "name": "MIDI",
+      "raw_value": 0.0,
+      "display_value": "",
+      "type": "str",
+      "range": [
+        null,
+        null,
+        null
+      ],
+      "valid_count": 1,
+      "valid_sample": [
+        ""
+      ],
+      "units": null
+    }
+  ],
+  "impulse": {
+    "peak": 0.5,
+    "peak_db": 0.0,
+    "first_peak_sample": 0,
+    "magnitude": [
+      {
+        "freq": 20,
+        "db": 0.0
+      },
+      {
+        "freq": 31.5,
+        "db": 0.0
+      },
+      {
+        "freq": 50,
+        "db": 0.0
+      },
+      {
+        "freq": 80,
+        "db": 0.0
+      },
+      {
+        "freq": 125,
+        "db": 0.0
+      },
+      {
+        "freq": 200,
+        "db": 0.0
+      },
+      {
+        "freq": 315,
+        "db": 0.0
+      },
+      {
+        "freq": 500,
+        "db": 0.0
+      },
+      {
+        "freq": 800,
+        "db": 0.0
+      },
+      {
+        "freq": 1250,
+        "db": 0.0
+      },
+      {
+        "freq": 2000,
+        "db": 0.0
+      },
+      {
+        "freq": 3150,
+        "db": 0.0
+      },
+      {
+        "freq": 5000,
+        "db": 0.0
+      },
+      {
+        "freq": 8000,
+        "db": 0.0
+      },
+      {
+        "freq": 12500,
+        "db": 0.0
+      },
+      {
+        "freq": 16000,
+        "db": 0.0
+      },
+      {
+        "freq": 20000,
+        "db": 0.0
+      }
+    ],
+    "phase": [
+      {
+        "freq": 20,
+        "deg": 0.0
+      },
+      {
+        "freq": 31.5,
+        "deg": 0.0
+      },
+      {
+        "freq": 50,
+        "deg": 0.0
+      },
+      {
+        "freq": 80,
+        "deg": 0.0
+      },
+      {
+        "freq": 125,
+        "deg": 0.0
+      },
+      {
+        "freq": 200,
+        "deg": 0.0
+      },
+      {
+        "freq": 315,
+        "deg": 0.0
+      },
+      {
+        "freq": 500,
+        "deg": 0.0
+      },
+      {
+        "freq": 800,
+        "deg": 0.0
+      },
+      {
+        "freq": 1250,
+        "deg": 0.0
+      },
+      {
+        "freq": 2000,
+        "deg": 0.0
+      },
+      {
+        "freq": 3150,
+        "deg": 0.0
+      },
+      {
+        "freq": 5000,
+        "deg": 0.0
+      },
+      {
+        "freq": 8000,
+        "deg": 0.0
+      },
+      {
+        "freq": 12500,
+        "deg": 0.0
+      },
+      {
+        "freq": 16000,
+        "deg": 0.0
+      },
+      {
+        "freq": 20000,
+        "deg": 0.0
+      }
+    ],
+    "rms_tail": 0.0
+  },
+  "tone_1k": {
+    "freq": 1000.0,
+    "amp": 0.25,
+    "fundamental_db": -12.041,
+    "gain_db_vs_input": -0.0,
+    "rms_out": 0.176777,
+    "thd_percent": 0.0001,
+    "harmonics_db": [
+      {
+        "h": 2,
+        "freq": 2000.0,
+        "db": -138.12
+      },
+      {
+        "h": 3,
+        "freq": 3000.0,
+        "db": -124.8
+      },
+      {
+        "h": 4,
+        "freq": 4000.0,
+        "db": -131.5
+      },
+      {
+        "h": 5,
+        "freq": 5000.0,
+        "db": -127.86
+      },
+      {
+        "h": 6,
+        "freq": 6000.0,
+        "db": -133.34
+      },
+      {
+        "h": 7,
+        "freq": 7000.0,
+        "db": -139.38
+      },
+      {
+        "h": 8,
+        "freq": 8000.0,
+        "db": -133.13
+      }
+    ],
+    "nonharmonic_residual": 0.0029
+  },
+  "gains": [
+    {
+      "freq": 50,
+      "gain_db": -0.0
+    },
+    {
+      "freq": 100,
+      "gain_db": -0.0
+    },
+    {
+      "freq": 440,
+      "gain_db": 0.0
+    },
+    {
+      "freq": 1000,
+      "gain_db": -0.0
+    },
+    {
+      "freq": 4000,
+      "gain_db": -0.0
+    },
+    {
+      "freq": 10000,
+      "gain_db": -0.0
+    },
+    {
+      "freq": 16000,
+      "gain_db": 0.0
+    }
+  ],
+  "envelope": {
+    "amp": 0.5,
+    "freq": 1000.0,
+    "window_ms": 5,
+    "hop_ms": 10,
+    "peak_env": 0.353554,
+    "env": [
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353554,
+      0.353553,
+      0.353553,
+      0.353554,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353553,
+      0.353554,
+      0.353553,
+      0.353553,
+      0.353554,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}

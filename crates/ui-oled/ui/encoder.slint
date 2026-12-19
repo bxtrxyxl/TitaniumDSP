@@ -1,0 +1,159 @@
+// Vector rotary encoder: 270-degree track, 1.5px value arc, thin pointer, mono value.
+// Vertical drag changes the value; bipolar mode grows the arc from the top (12 o'clock).
+
+import { OledTheme } from "theme.slint";
+
+export component OledEncoder inherits Rectangle {
+    in-out property <float> value: 0.0;
+    in property <float> minimum: 0.0;
+    in property <float> maximum: 1.0;
+    in property <string> label: "";
+    in property <string> value-text: "";
+    in property <color> accent: OledTheme.accent;
+    in property <bool> bipolar: false;
+    in property <length> drag-height: 150px;
+
+    callback changed(float);
+
+    width: 76px;
+    height: 96px;
+    background: transparent;
+
+    property <float> range: max(0.000001, root.maximum - root.minimum);
+    property <float> norm: clamp((root.value - root.minimum) / root.range, 0.0, 1.0);
+    property <float> val-angle: 135 + root.norm * 270;
+    property <bool> show-arc: root.bipolar ? abs(root.val-angle - 270) > 0.5 : root.norm > 0.002;
+
+    pure function ax(a: float) -> float { 34 + 26 * cos(a * 1deg) }
+    pure function ay(a: float) -> float { 34 + 26 * sin(a * 1deg) }
+
+    // Track (full 270-degree sweep).
+    Path {
+        x: (parent.width - 68px) / 2;
+        y: 0px;
+        width: 68px;
+        height: 68px;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 68;
+        viewbox-height: 68;
+        stroke: touch.has-hover ? OledTheme.outline-active : OledTheme.outline;
+        stroke-width: 1.5px;
+
+        MoveTo { x: root.ax(135); y: root.ay(135); }
+        ArcTo {
+            x: root.ax(405);
+            y: root.ay(405);
+            radius-x: 26;
+            radius-y: 26;
+            sweep: true;
+            large-arc: true;
+        }
+    }
+
+    // Value arc (unipolar from 135deg, bipolar from 270deg).
+    if root.show-arc : Path {
+        x: (parent.width - 68px) / 2;
+        y: 0px;
+        width: 68px;
+        height: 68px;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 68;
+        viewbox-height: 68;
+        stroke: root.accent;
+        stroke-width: 2px;
+
+        MoveTo {
+            x: root.ax(root.bipolar ? 270 : 135);
+            y: root.ay(root.bipolar ? 270 : 135);
+        }
+        ArcTo {
+            x: root.ax(root.val-angle);
+            y: root.ay(root.val-angle);
+            radius-x: 26;
+            radius-y: 26;
+            sweep: root.bipolar ? root.val-angle >= 270 : true;
+            large-arc: root.bipolar ? false : root.norm > 0.6667;
+        }
+    }
+
+    // Pointer.
+    Path {
+        x: (parent.width - 68px) / 2;
+        y: 0px;
+        width: 68px;
+        height: 68px;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 68;
+        viewbox-height: 68;
+        stroke: root.accent;
+        stroke-width: 1.5px;
+
+        MoveTo { x: 34; y: 34; }
+        LineTo {
+            x: 34 + 14 * cos(root.val-angle * 1deg);
+            y: 34 + 14 * sin(root.val-angle * 1deg);
+        }
+    }
+
+    // Center cap.
+    Rectangle {
+        x: (parent.width - 6px) / 2;
+        y: 31px;
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: root.accent;
+    }
+
+    Text {
+        y: 68px;
+        width: parent.width;
+        height: 15px;
+        text: root.value-text;
+        font-family: OledTheme.font-mono-family;
+        font-size: OledTheme.font-mono;
+        color: OledTheme.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Text {
+        y: 83px;
+        width: parent.width;
+        height: 13px;
+        text: root.label;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-label;
+        color: OledTheme.text-muted;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    touch := TouchArea {
+        width: parent.width;
+        height: 68px;
+        mouse-cursor: pointer;
+        property <float> start-value: 0.0;
+
+        pointer-event(ev) => {
+            if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                start-value = root.value;
+            }
+        }
+        moved => {
+            if touch.pressed {
+                root.value = clamp(
+                    start-value - (touch.mouse-y - touch.pressed-y) / root.drag-height * root.range,
+                    root.minimum,
+                    root.maximum,
+                );
+                root.changed(root.value);
+            }
+        }
+    }
+}

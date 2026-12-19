@@ -1,0 +1,139 @@
+// kHs Bitcrush reference — StudioBundle Material OLED True Black editor.
+import { OledTheme, OledPanel, OledEncoder, OledSlider, OledToggle, OledHeader, PluginFooter } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 360px;
+    min-width: 620px;
+    min-height: 360px;
+    background: OledTheme.bg;
+    default-font-family: "Noto Sans";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <float> p-rate-norm: 0.5;
+    in property <string> p-rate-text: "6000 Hz";
+    in-out property <float> p-bits: 16.0;
+    in-out property <float> p-adc: 100.0;
+    in-out property <float> p-dac: 0.0;
+    in-out property <float> p-dither: 0.0;
+    in-out property <float> p-quantize: 100.0;
+    in-out property <float> p-mix: 100.0;
+
+    callback bypass-changed(bool);
+    callback rate-changed(float);
+    callback bits-changed(float);
+    callback adc-changed(float);
+    callback dac-changed(float);
+    callback dither-changed(float);
+    callback quantize-changed(float);
+    callback mix-changed(float);
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        OledHeader {
+            title: "kHs Bitcrush";
+            subtitle: "sample-rate reduction · bit depth · ADC / DAC quality";
+        }
+
+        OledPanel {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 10px;
+
+                // Left: main encoders.
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: space-around;
+
+                    OledEncoder {
+                        label: "RATE";
+                        minimum: 0.0;
+                        maximum: 1.0;
+                        value <=> root.p-rate-norm;
+                        value-text: root.p-rate-text;
+                        changed(v) => { root.rate-changed(v); }
+                    }
+
+                    OledEncoder {
+                        label: "BITS";
+                        minimum: 1.0;
+                        maximum: 16.0;
+                        value <=> root.p-bits;
+                        value-text: round(root.p-bits * 10) / 10 + " bit";
+                        changed(v) => { root.bits-changed(v); }
+                    }
+
+                    OledEncoder {
+                        label: "QUANTIZE";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-quantize;
+                        value-text: round(root.p-quantize) + " %";
+                        changed(v) => { root.quantize-changed(v); }
+                    }
+
+                    OledEncoder {
+                        label: "MIX";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-mix;
+                        value-text: round(root.p-mix) + " %";
+                        changed(v) => { root.mix-changed(v); }
+                    }
+                }
+
+                // Right: secondary sliders.
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 4px;
+                    alignment: center;
+
+                    OledSlider {
+                        label: "ADC QUALITY";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-adc;
+                        value-text: round(root.p-adc) + " %";
+                        changed(v) => { root.adc-changed(v); }
+                    }
+
+                    OledSlider {
+                        label: "DAC QUALITY";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-dac;
+                        value-text: round(root.p-dac) + " %";
+                        changed(v) => { root.dac-changed(v); }
+                    }
+
+                    OledSlider {
+                        label: "DITHER";
+                        minimum: 0.0;
+                        maximum: 100.0;
+                        value <=> root.p-dither;
+                        value-text: round(root.p-dither) + " %";
+                        changed(v) => { root.dither-changed(v); }
+                    }
+
+                    OledToggle {
+                        label: "Bypass";
+                        checked <=> root.p-bypass;
+                        toggled(v) => { root.bypass-changed(v); }
+                    }
+                }
+            }
+        }
+
+        PluginFooter {
+            author: "bxtrxyxl";
+            version: "0.1.0";
+        }
+    }
+}

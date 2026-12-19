@@ -1,0 +1,50 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/dsp-core",
+    "crates/ui-oled",
+    "crates/bundle-entry",
+    "plugins/bxtrxyxl/khs-stereo",
+    "plugins/bxtrxyxl/khs-bitcrush",
+    "plugins/bxtrxyxl/khs-distortion",
+    "tools/bundle-sync",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+
+[workspace.dependencies]
+lx-aura = { version = "=0.18.1", default-features = false }
+lx-aura-editor = { version = "=0.18.1", default-features = false }
+slint = { version = "=1.19.1", default-features = false, features = [
+    "std",
+    "raw-window-handle-06",
+    "compat-1-2",
+] }
+clap-sys = "0.6"
+dsp-core = { path = "crates/dsp-core" }
+ui-oled = { path = "crates/ui-oled" }
+
+# StudioBundle patch: upstream lx-aura-clap 0.18.1 keeps extension/factory
+# structs in `static OnceLock` cells inside generic fns, which Rust shares
+# across monomorphizations — multi-plugin bundles would hand the first plugin's
+# vtable to every plugin. See vendor/lx-aura-clap/STUDIOBUNDLE-PATCH.md.
+[patch.crates-io]
+lx-aura-clap = { path = "vendor/lx-aura-clap" }
+
+[profile.dev]
+panic = "unwind"
+incremental = false
+
+[profile.release]
+panic = "unwind"
+
+# Ship profile for the single-file StudioBundle.clap.
+[profile.release-plugin]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+debug = false

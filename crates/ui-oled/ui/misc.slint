@@ -1,0 +1,180 @@
+// Small OLED primitives: value readout, badge, meter, plugin footer (author + version + FORK badge).
+
+import { OledTheme } from "theme.slint";
+
+export component OledValue inherits Rectangle {
+    in property <string> label: "";
+    in property <string> value: "";
+    in property <color> value-color: OledTheme.text;
+
+    height: 20px;
+    background: transparent;
+
+    Text {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        width: parent.width * 0.55;
+        text: root.label;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-label;
+        color: OledTheme.text-muted;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Text {
+        x: parent.width * 0.45;
+        y: 0px;
+        height: parent.height;
+        width: parent.width * 0.55;
+        text: root.value;
+        font-family: OledTheme.font-mono-family;
+        font-size: OledTheme.font-mono;
+        color: root.value-color;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+export component OledBadge inherits Rectangle {
+    in property <string> text: "";
+    in property <color> tint: OledTheme.text-muted;
+
+    height: 16px;
+    background: transparent;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: root.tint;
+
+    Text {
+        width: parent.width;
+        height: parent.height;
+        text: root.text;
+        font-family: OledTheme.font-mono-family;
+        font-size: 9px;
+        font-weight: 600;
+        color: root.tint;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+export component OledMeter inherits Rectangle {
+    in-out property <float> value: 0.0;
+    in property <color> accent: OledTheme.accent;
+
+    height: 4px;
+    background: OledTheme.outline;
+    border-radius: 2px;
+
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        width: clamp(root.value, 0.0, 1.0) * parent.width;
+        border-radius: 2px;
+        background: root.accent;
+    }
+}
+
+export component OledHeader inherits Rectangle {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+
+    height: 34px;
+    background: transparent;
+
+    Text {
+        x: 0px;
+        y: 0px;
+        height: 20px;
+        width: parent.width;
+        text: root.title;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-title;
+        font-weight: 600;
+        color: OledTheme.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Text {
+        x: 0px;
+        y: 19px;
+        height: 14px;
+        width: parent.width;
+        text: root.subtitle;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-label;
+        color: OledTheme.text-muted;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+}
+
+// Footer required on every plugin: author, version, optional FORK badge with origin.
+export component PluginFooter inherits Rectangle {
+    in property <string> author: "bxtrxyxl";
+    in property <string> version: "0.1.0";
+    in property <bool> forked: false;
+    in property <string> fork-origin: "";
+
+    height: 26px;
+    background: transparent;
+
+    // Hairline top divider.
+    Rectangle {
+        x: 0px;
+        y: 0px;
+        width: parent.width;
+        height: 1px;
+        background: OledTheme.outline;
+    }
+
+    HorizontalLayout {
+        x: 10px;
+        y: 1px;
+        width: parent.width - 20px;
+        height: parent.height - 1px;
+        spacing: 6px;
+        alignment: start;
+
+        Text {
+            text: "by " + root.author;
+            font-family: OledTheme.font-mono-family;
+            font-size: 10px;
+            color: OledTheme.text-muted;
+            vertical-alignment: center;
+            horizontal-alignment: left;
+        }
+
+        if root.forked : OledBadge {
+            text: "FORK";
+            tint: OledTheme.accent-cyan;
+            width: 36px;
+        }
+
+        if root.forked && root.fork-origin != "" : Text {
+            text: root.fork-origin;
+            font-family: OledTheme.font-mono-family;
+            font-size: 9px;
+            color: OledTheme.text-muted;
+            vertical-alignment: center;
+            horizontal-alignment: left;
+            overflow: elide;
+        }
+
+        Rectangle { horizontal-stretch: 1; }
+
+        Text {
+            text: "v" + root.version;
+            font-family: OledTheme.font-mono-family;
+            font-size: 10px;
+            color: OledTheme.text-muted;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+        }
+    }
+}

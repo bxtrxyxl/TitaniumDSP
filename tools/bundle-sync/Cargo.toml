@@ -1,0 +1,11 @@
+[package]
+name = "bundle-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Atomic updater for StudioBundle.clap from GitHub Releases (latest)"
+
+[[bin]]
+name = "bundle-sync"
+path = "src/main.rs"

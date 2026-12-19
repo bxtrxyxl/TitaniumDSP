@@ -1,0 +1,12 @@
+[package]
+name = "ui-oled"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Material OLED True Black Slint component library for StudioBundle (build helper + @oled library)"
+
+[lib]
+name = "ui_oled"
+
+[dependencies]
+slint-build = "=1.19.1"

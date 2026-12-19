@@ -1,0 +1,84 @@
+// kHs Stereo reference — StudioBundle Material OLED True Black editor.
+import { OledTheme, OledPanel, OledEncoder, OledToggle, OledHeader, PluginFooter } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 520px;
+    preferred-height: 300px;
+    min-width: 520px;
+    min-height: 300px;
+    background: OledTheme.bg;
+    default-font-family: "Noto Sans";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <float> p-width: 100.0;
+    in-out property <float> p-pan: 0.0;
+    in-out property <float> p-mid: 100.0;
+
+    callback bypass-changed(bool);
+    callback width-changed(float);
+    callback pan-changed(float);
+    callback mid-changed(float);
+
+    VerticalLayout {
+        padding: 14px;
+        spacing: 10px;
+
+        OledHeader {
+            title: "kHs Stereo";
+            subtitle: "M/S width · mid gain · equal-power balance";
+        }
+
+        OledPanel {
+            vertical-stretch: 1;
+            HorizontalLayout {
+                padding: 12px;
+                spacing: 10px;
+                alignment: space-around;
+
+                OledEncoder {
+                    label: "WIDTH";
+                    minimum: 0.0;
+                    maximum: 600.0;
+                    value <=> root.p-width;
+                    value-text: round(root.p-width) + " %";
+                    changed(v) => { root.width-changed(v); }
+                }
+
+                OledEncoder {
+                    label: "PAN";
+                    minimum: -1.0;
+                    maximum: 1.0;
+                    bipolar: true;
+                    value <=> root.p-pan;
+                    value-text: root.p-pan < -0.005 ? round(-root.p-pan * 100) + " L"
+                        : (root.p-pan > 0.005 ? round(root.p-pan * 100) + " R" : "C");
+                    changed(v) => { root.pan-changed(v); }
+                }
+
+                OledEncoder {
+                    label: "MID";
+                    minimum: 0.0;
+                    maximum: 100.0;
+                    value <=> root.p-mid;
+                    value-text: round(root.p-mid) + " %";
+                    changed(v) => { root.mid-changed(v); }
+                }
+            }
+        }
+
+        OledToggle {
+            label: "Bypass";
+            checked <=> root.p-bypass;
+            toggled(v) => { root.bypass-changed(v); }
+        }
+
+        PluginFooter {
+            author: "bxtrxyxl";
+            version: "0.1.0";
+        }
+    }
+}

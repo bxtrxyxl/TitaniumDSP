@@ -1,0 +1,57 @@
+// Minimal toggle: label + 30x16 hairline pill with a 10px dot.
+
+import { OledTheme } from "theme.slint";
+
+export component OledToggle inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <string> label: "";
+    in property <color> accent: OledTheme.accent;
+
+    callback toggled(bool);
+
+    height: 28px;
+    background: transparent;
+
+    Text {
+        x: 0px;
+        y: 0px;
+        height: parent.height;
+        width: parent.width - 38px;
+        text: root.label;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-value;
+        color: OledTheme.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Rectangle {
+        x: parent.width - 30px;
+        y: (parent.height - 16px) / 2;
+        width: 30px;
+        height: 16px;
+        border-radius: 8px;
+        background: root.checked ? root.accent : transparent;
+        border-width: 1px;
+        border-color: root.checked ? root.accent : (touch.has-hover ? OledTheme.outline-active : OledTheme.outline);
+
+        Rectangle {
+            x: root.checked ? parent.width - 12px : 2px;
+            y: 2px;
+            width: 10px;
+            height: 10px;
+            border-radius: 5px;
+            background: root.checked ? OledTheme.accent-contrast : OledTheme.text-muted;
+        }
+    }
+
+    touch := TouchArea {
+        width: parent.width;
+        height: parent.height;
+        mouse-cursor: pointer;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}

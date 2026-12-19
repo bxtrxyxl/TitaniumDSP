@@ -1,0 +1,24 @@
+[package]
+name = "khs-stereo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Stereo width / mid gain / equal-power balance (kHs Stereo reference, StudioBundle by bxtrxyxl)"
+
+[lib]
+crate-type = ["rlib"]
+
+[features]
+default = ["clap", "backend-wgpu"]
+clap = ["lx-aura/clap"]
+backend-wgpu = ["dep:lx-aura-editor", "lx-aura-editor/backend-femtovg-wgpu", "dep:slint"]
+
+[dependencies]
+lx-aura = { workspace = true }
+lx-aura-editor = { workspace = true, optional = true }
+slint = { workspace = true, optional = true }
+dsp-core = { workspace = true }
+
+[build-dependencies]
+ui-oled = { workspace = true }
