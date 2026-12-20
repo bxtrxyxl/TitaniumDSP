@@ -24,14 +24,19 @@
   - `bundle-sync --from dist/StudioBundle.clap --dest <temp>`: установка и проверка PE/`clap_entry` ок.
 
 ## Инструменты на машине
-- rustc/cargo 1.100.1, git 2.56.1, gh 2.108.0 (не авторизован), clap-validator 0.4.2 (fork lxndrbe, rev f806eba).
+- rustc/cargo 1.100.1, git 2.56.1, gh 2.108.0 (авторизован как `bxtrxyxl`), clap-validator 0.4.2 (fork lxndrbe, rev f806eba).
 - Python 3.10 + uv; analyzer использует Python 3.14 + pedalboard 0.9.26 + numpy.
-- Системная папка `C:\Program Files\Common Files\CLAP` пока не создана (нужны права администратора — см. `scripts/setup-clap-dir.ps1`).
+- Системная папка `C:\Program Files\Common Files\CLAP` создана через `scripts/setup-clap-dir.ps1` (админ),
+  пользователь `NIKITA\nikit` имеет Modify; `StudioBundle.clap` установлен через `bundle-sync` (21 939 200 байт).
 
 ## В работе / следующие шаги
-- Локальный коммит в ветке `feat/bxtrxyxl/initial-bundle`; remote/PR не созданы (нужен `gh auth login`).
-- Установить `dist/StudioBundle.clap` в системную CLAP-папку (после `scripts/setup-clap-dir.ps1` от админа)
-  и проверить загрузку и UI в FL Studio 2025.
+- GitHub-репозиторий: https://github.com/bxtrxyxl/TitaniumDSP (public, создан пользователем), remote `origin`
+  переключён на него. Локальные ветки: `main` = `77f90ea`, `feat/bxtrxyxl/initial-bundle` = `23b8945`.
+  Push заблокирован политикой окружения — выполнить вручную:
+  `git push -u origin main`, `git push -u origin feat/bxtrxyxl/initial-bundle`,
+  `gh pr create --fill --base main --head feat/bxtrxyxl/initial-bundle`.
+  Старый пустой репозиторий `bxtrxyxl/studio-bundle` можно удалить.
+- Проверить загрузку `StudioBundle.clap` и UI в FL Studio 2025 (GUI; пользователь выбрал режим «фон, без управления»).
 - Следующая волна kHs: Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor.
 
 ## Открытые вопросы / известные приближения

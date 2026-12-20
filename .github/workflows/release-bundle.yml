@@ -33,7 +33,7 @@ jobs:
       - name: Build StudioBundle.clap
         shell: pwsh
         run: |
-          cargo build --release --profile release-plugin --locked -p bundle-entry
+          cargo build --profile release-plugin --locked -p bundle-entry
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item "target/release-plugin/studio_bundle.dll" "dist/StudioBundle.clap" -Force
           Get-FileHash "dist/StudioBundle.clap" -Algorithm SHA256 | ForEach-Object {
