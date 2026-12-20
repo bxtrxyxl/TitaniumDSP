@@ -30,11 +30,12 @@
   пользователь `NIKITA\nikit` имеет Modify; `StudioBundle.clap` установлен через `bundle-sync` (21 939 200 байт).
 
 ## В работе / следующие шаги
-- GitHub-репозиторий создан: https://github.com/bxtrxyxl/studio-bundle (public), remote `origin` добавлен.
-  Локальные ветки: `main` = `77f90ea`, `feat/bxtrxyxl/initial-bundle` = `4c5544d`. Push заблокирован
-  политикой окружения — выполнить вручную:
+- GitHub-репозиторий: https://github.com/bxtrxyxl/TitaniumDSP (public, создан пользователем), remote `origin`
+  переключён на него. Локальные ветки: `main` = `77f90ea`, `feat/bxtrxyxl/initial-bundle` = `23b8945`.
+  Push заблокирован политикой окружения — выполнить вручную:
   `git push -u origin main`, `git push -u origin feat/bxtrxyxl/initial-bundle`,
   `gh pr create --fill --base main --head feat/bxtrxyxl/initial-bundle`.
+  Старый пустой репозиторий `bxtrxyxl/studio-bundle` можно удалить.
 - Проверить загрузку `StudioBundle.clap` и UI в FL Studio 2025 (GUI; пользователь выбрал режим «фон, без управления»).
 - Следующая волна kHs: Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor.
 
