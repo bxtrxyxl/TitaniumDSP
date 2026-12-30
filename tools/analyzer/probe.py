@@ -59,6 +59,44 @@ def parse_params(pairs: list[str] | None) -> dict[str, object]:
     return out
 
 
+def _parse_num(s: str) -> float | None:
+    s = s.replace("\u2212", "-").replace("\u202f", " ").replace("\u00a0", " ")
+    import re
+
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", s)
+    return float(m.group()) if m else None
+
+
+def set_param(p, k, v) -> None:
+    if isinstance(v, str) and v.startswith("@"):
+        raw = float(v[1:])
+        p.parameters[k].raw_value = raw
+        return
+    param = p.parameters[k]
+    try:
+        setattr(p, k, v)
+        return
+    except Exception:
+        pass
+    valid = None
+    try:
+        valid = list(param.valid_values)
+    except Exception:
+        valid = None
+    if valid:
+        if isinstance(v, str) and v in valid:
+            setattr(p, k, v)
+            return
+        target = float(v)
+        best = min(
+            valid,
+            key=lambda s: abs((_parse_num(str(s)) if _parse_num(str(s)) is not None else 1e9) - target),
+        )
+        setattr(p, k, best)
+        return
+    setattr(p, k, v)
+
+
 def load(path: str, params: dict[str, object]):
     import pedalboard
 
@@ -66,7 +104,7 @@ def load(path: str, params: dict[str, object]):
     for k, v in params.items():
         if k not in p.parameters:
             raise SystemExit(f"unknown parameter {k!r}; available: {', '.join(p.parameters)}")
-        setattr(p, k, v)
+        set_param(p, k, v)
     return p
 
 

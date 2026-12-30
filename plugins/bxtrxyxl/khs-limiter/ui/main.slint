@@ -1,0 +1,149 @@
+// Limiter.T (kHs Limiter reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledTopBar, OledSettingsOverlay } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 252px;
+    min-width: 620px;
+    min-height: 252px;
+    background: OledTheme.bg;
+    default-font-family: OledTheme.sans;
+    title: "Limiter.T";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <float> p-input: 0.0;
+    in-out property <float> p-threshold: 0.0;
+    in-out property <float> p-release: 23.0;
+    in-out property <float> p-output: 0.0;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback input-changed(float);
+    callback threshold-changed(float);
+    callback release-changed(float);
+    callback output-changed(float);
+    callback scale-changed(int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        OledTopBar {
+            title: "Limiter.T";
+            subtitle: "TRANSPARENT PEAK LIMITER";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "GAIN STAGE";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "2 ms lookahead · drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "INPUT";
+                            minimum: -20.0;
+                            maximum: 20.0;
+                            default-value: 0.0;
+                            bipolar: true;
+                            value <=> root.p-input;
+                            value-text: (root.p-input >= 0 ? "+" : "") + round(root.p-input * 10) / 10 + " dB";
+                            changed(v) => { root.input-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "THRESHOLD";
+                            minimum: -20.0;
+                            maximum: 6.0;
+                            default-value: 0.0;
+                            value <=> root.p-threshold;
+                            value-text: (root.p-threshold > 0 ? "+" : "") + round(root.p-threshold * 10) / 10 + " dB";
+                            changed(v) => { root.threshold-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "RELEASE";
+                            minimum: 1.0;
+                            maximum: 500.0;
+                            default-value: 23.0;
+                            value <=> root.p-release;
+                            value-text: round(root.p-release) + " ms";
+                            changed(v) => { root.release-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "OUTPUT";
+                            minimum: -20.0;
+                            maximum: 20.0;
+                            default-value: 0.0;
+                            bipolar: true;
+                            value <=> root.p-output;
+                            value-text: (root.p-output >= 0 ? "+" : "") + round(root.p-output * 10) / 10 + " dB";
+                            changed(v) => { root.output-changed(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "Limiter.T";
+        description: "Transparent lookahead peak limiter with a 2 ms attack window.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); }
+        closed => { root.settings-open = false; }
+    }
+}

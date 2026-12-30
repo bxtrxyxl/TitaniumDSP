@@ -408,6 +408,7 @@ dependencies = [
  "clap-sys",
  "khs-bitcrush",
  "khs-distortion",
+ "khs-limiter",
  "khs-stereo",
 ]
 
@@ -2218,6 +2219,17 @@ dependencies = [
 
 [[package]]
 name = "khs-distortion"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-limiter"
 version = "0.1.0"
 dependencies = [
  "dsp-core",

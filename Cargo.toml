@@ -7,6 +7,7 @@ members = [
     "plugins/bxtrxyxl/khs-stereo",
     "plugins/bxtrxyxl/khs-bitcrush",
     "plugins/bxtrxyxl/khs-distortion",
+    "plugins/bxtrxyxl/khs-limiter",
     "tools/bundle-sync",
 ]
 

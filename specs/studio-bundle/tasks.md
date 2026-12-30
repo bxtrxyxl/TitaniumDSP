@@ -25,6 +25,23 @@
       (75/100/125 % через `LxSlintEditor` + `UiZoom`), правки AGENTS/CLAUDE, скиллов и спецификаций
 - [x] Сборка `StudioBundle.clap`, `cargo test --workspace`, `clap-validator`
 
+## Ночная волна (13 плагинов + добор, ветка feat/bxtrxyxl/initial-bundle)
+- [x] Stereo.T — переименование kHs Stereo (UI, метаданные, NOTES)
+- [x] Limiter.T (kHs Limiter) — замеры, DSP (2 ms lookahead), UI, тесты, clap-validator
+- [ ] Compressor.T (kHs Compressor)
+- [ ] Shaper.T (kHs Shaper)
+- [ ] Phaser.T (kHs Phaser)
+- [ ] Chorus.T (kHs Chorus)
+- [ ] Flanger.T (kHs Flanger)
+- [ ] Ensemble.T (kHs Ensemble)
+- [ ] TapeStop.T (kHs Tape Stop)
+- [ ] Air.T (Fresh Air)
+- [ ] MicroShift.T (по документации, референс не установлен)
+- [ ] Reverser.T (kHs Reverser)
+- [ ] PitchShift.T (kHs Pitch Shifter)
+- [ ] Convolver.T (kHs Convolver)
+- [ ] Добор: Transient.T, Cramit.T, Cassette.T, ProL.T, GrossBeat.T
+
 ## Следующие волны
 - [ ] kHs Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor
 - [ ] kHs Pitch Shifter, Tape Stop, Reverser, Convolver

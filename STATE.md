@@ -60,6 +60,18 @@
 - Проверить загрузку `StudioBundle.clap` и UI в FL Studio 2025 (GUI; пользователь выбрал режим «фон, без управления»).
 - Следующая волна kHs: Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor.
 
+## Ночная волна 2026-12-31 (ветка feat/bxtrxyxl/initial-bundle)
+- `Stereo.T`: kHs Stereo переименован (display name/UI/NOTES; `clap_id`/`vst3_id` стабильны).
+- `tools/analyzer/probe.py`: добавлены команды freq/harm/ir/burst/track/mod, `@raw`-значения,
+  сопоставление valid_values по числу, замена unicode-минуса.
+- `Limiter.T` (`plugins/bxtrxyxl/khs-limiter`): модель kHs Limiter (2 ms lookahead `W = round(2 ms·sr)`,
+  latency `W − 1`, сглаживание атаки smoothstep в коэффициенте ослабления A, экспоненциальный релиз
+  с half-life = release ms, стерео-линковка по max(|L|,|R|), input/output gain в dB). Замеры:
+  `tools/analyzer/references/khs-limiter/` (+ `limiter_warm.py` для тёплых трейсов). 11 unit-тестов
+  (расхождение с референсом: step < 0.001, sine100 release 23 → 0.002, release 500 → 5·10⁻⁵,
+  release 1 → 0.15). UI Ghost Precision 620x252 с UI SCALE 75/100/125 %. `cargo test --workspace`,
+  release-plugin сборка и `clap-validator` (0 failed) пройдены.
+
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый
   2-bit квантователь (референс ведёт себя ближе к sample-rate reduction, fundamental 0.195 на +12 дБ).
