@@ -6,6 +6,7 @@ members = [
     "crates/bundle-entry",
     "plugins/bxtrxyxl/khs-stereo",
     "plugins/bxtrxyxl/khs-bitcrush",
+    "plugins/bxtrxyxl/khs-compressor",
     "plugins/bxtrxyxl/khs-distortion",
     "plugins/bxtrxyxl/khs-limiter",
     "tools/bundle-sync",

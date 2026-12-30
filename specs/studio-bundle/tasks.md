@@ -28,7 +28,7 @@
 ## Ночная волна (13 плагинов + добор, ветка feat/bxtrxyxl/initial-bundle)
 - [x] Stereo.T — переименование kHs Stereo (UI, метаданные, NOTES)
 - [x] Limiter.T (kHs Limiter) — замеры, DSP (2 ms lookahead), UI, тесты, clap-validator
-- [ ] Compressor.T (kHs Compressor)
+- [x] Compressor.T (kHs Compressor) — замеры (static/modes/dynamics/bursts), DSP (RMS/Peak/Fast), UI, тесты, clap-validator
 - [ ] Shaper.T (kHs Shaper)
 - [ ] Phaser.T (kHs Phaser)
 - [ ] Chorus.T (kHs Chorus)

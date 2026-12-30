@@ -71,6 +71,17 @@
   (расхождение с референсом: step < 0.001, sine100 release 23 → 0.002, release 500 → 5·10⁻⁵,
   release 1 → 0.15). UI Ghost Precision 620x252 с UI SCALE 75/100/125 %. `cargo test --workspace`,
   release-plugin сборка и `clap-validator` (0 failed) пройдены.
+- `Compressor.T` (`plugins/bxtrxyxl/khs-compressor`): стерео-линкованный компрессор с режимами
+  RMS/Peak/Fast. Замеры kHs Compressor: `tools/analyzer/references/khs-compressor/` (static.json,
+  modes.json, dynamics.json, bursts.json; генератор `tools/analyzer/compressor_refs.py`).
+  Модель: `slope = 1/ratio − 1` (`Inf:1` → −1), авто-makeup `0.01·makeup·slope·threshold`,
+  детектор по max(|L|,|R|), детектор/портamento: Peak — envelope 2.75/72.24 ms + гейн-смувер
+  1.747·A / 0.555+1.244·R; Fast — instant attack + 72.4 ms release + 1.208·A^1.099 /
+  3.133+1.183·R; RMS — one-pole по x² 71 ms + 0.5+1.65·A / 1.25+1.26·R; latency 0. Подгонка:
+  ≤0.10 dB (Peak), ≤0.08 (RMS), ≤0.14 (Fast) на DC-шагах, ≤0.04 dB на 14 волновых формах.
+  Допуски тестов: 0.08–0.30 dB. UI Ghost Precision 620x286 с UI SCALE 75/100/125 %.
+  8 unit-тестов; `cargo test --workspace`, release-plugin сборка и `clap-validator`
+  (148 passed, 0 failed, 44 skipped) пройдены.
 
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый

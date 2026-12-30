@@ -14,5 +14,6 @@ crate-type = ["cdylib", "rlib"]
 clap-sys = { workspace = true }
 khs-stereo = { path = "../../plugins/bxtrxyxl/khs-stereo" }
 khs-bitcrush = { path = "../../plugins/bxtrxyxl/khs-bitcrush" }
+khs-compressor = { path = "../../plugins/bxtrxyxl/khs-compressor" }
 khs-distortion = { path = "../../plugins/bxtrxyxl/khs-distortion" }
 khs-limiter = { path = "../../plugins/bxtrxyxl/khs-limiter" }
