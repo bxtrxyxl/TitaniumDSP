@@ -1,6 +1,6 @@
 # STATE — StudioBundle
 
-Обновлено: 2026-12-19
+Обновлено: 2026-12-31
 
 ## Сделано
 - Фаза 1: аудит системы (VST3 149 файлов, VST2 62, CLAP 0), список плагинов согласован по скрину.
@@ -16,11 +16,21 @@
 - Патч `vendor/lx-aura-clap` (через `[patch.crates-io]`): per-plugin кэш CLAP-расширений по `TypeId`
   вместо общих `static OnceLock` в generic-функциях — без него все плагины бандла получали фабрику
   первого. Описание: `vendor/lx-aura-clap/STUDIOBUNDLE-PATCH.md`.
+- Фаза 4 (компактный UI-редизайн, пилот на двух плагинах):
+  - `crates/ui-oled`: уплотнены `OledEncoder` (66×84), `OledSlider` (h 32), `OledToggle` (h 24),
+    `OledButton` (h 24), `OledHeader` (h 32), `PluginFooter` (h 24); `font-value` 11px.
+  - Добавлены `OledTopBar` (название + Bypass + шестерёнка настроек), `OledSettingsButton` и
+    `OledSettingsOverlay` (описание, автор, версия, FORK-бейдж с origin); экспортированы из `@oled`.
+  - `khs-bitcrush` → отображаемое имя `Bitcrush.T`, редактор 560×190; `khs-distortion` → `Distortion.T`,
+    580×211. Метаданные/FORK убраны из основного экрана, Bypass — в шапку. `clap_id`/`vst3_id` без изменений.
+  - `khs-stereo` не переделывался, продолжает собираться со старыми `PluginFooter`/`OledHeader`.
 - Проверки:
   - `cargo test --workspace`: 37 тестов, 0 failed.
-  - `cargo build --profile release-plugin -p bundle-entry`: `dist/StudioBundle.clap` (21 939 200 байт),
+  - `cargo build --profile release-plugin -p bundle-entry`: `dist/StudioBundle.clap` (22 112 768 байт),
     3 плагина: `com.bxtrxyxl.studio.{khs-stereo,khs-bitcrush,khs-distortion}`.
   - `clap-validator validate dist/StudioBundle.clap`: 118 тестов, 90 passed, 28 skipped, 0 failed.
+  - `slint-viewer` 1.19.1 (установлен в `~/.cargo/bin`): скриншоты main и settings-оверлея обоих плагинов
+    проверены визуально (`%TEMP%\opencode\ui-preview`).
   - `bundle-sync --from dist/StudioBundle.clap --dest <temp>`: установка и проверка PE/`clap_entry` ок.
 
 ## Инструменты на машине
@@ -30,12 +40,10 @@
   пользователь `NIKITA\nikit` имеет Modify; `StudioBundle.clap` установлен через `bundle-sync` (21 939 200 байт).
 
 ## В работе / следующие шаги
-- GitHub-репозиторий: https://github.com/bxtrxyxl/TitaniumDSP (public, создан пользователем), remote `origin`
-  переключён на него. Локальные ветки: `main` = `77f90ea`, `feat/bxtrxyxl/initial-bundle` = `23b8945`.
-  Push заблокирован политикой окружения — выполнить вручную:
-  `git push -u origin main`, `git push -u origin feat/bxtrxyxl/initial-bundle`,
-  `gh pr create --fill --base main --head feat/bxtrxyxl/initial-bundle`.
-  Старый пустой репозиторий `bxtrxyxl/studio-bundle` можно удалить.
+- GitHub-репозиторий: https://github.com/bxtrxyxl/TitaniumDSP (public), remote `origin`.
+  Ветка `feat/bxtrxyxl/initial-bundle` запушена, PR #1 открыт (base `main`).
+- Пользователю показан компактный стиль `Bitcrush.T`/`Distortion.T`; после одобрения перенести его
+  и settings-оверлей на `khs-stereo` и остальные новые плагины.
 - Проверить загрузку `StudioBundle.clap` и UI в FL Studio 2025 (GUI; пользователь выбрал режим «фон, без управления»).
 - Следующая волна kHs: Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor.
 

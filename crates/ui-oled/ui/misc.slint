@@ -1,4 +1,4 @@
-// Small OLED primitives: value readout, badge, meter, plugin footer (author + version + FORK badge).
+// Small OLED primitives: value readout, badge, meter, header, plugin footer.
 
 import { OledTheme } from "theme.slint";
 
@@ -7,7 +7,7 @@ export component OledValue inherits Rectangle {
     in property <string> value: "";
     in property <color> value-color: OledTheme.text;
 
-    height: 20px;
+    height: 18px;
     background: transparent;
 
     Text {
@@ -19,6 +19,7 @@ export component OledValue inherits Rectangle {
         font-family: OledTheme.font-sans;
         font-size: OledTheme.font-label;
         color: OledTheme.text-muted;
+        letter-spacing: 0.6px;
         vertical-alignment: center;
         overflow: elide;
     }
@@ -42,7 +43,7 @@ export component OledBadge inherits Rectangle {
     in property <string> text: "";
     in property <color> tint: OledTheme.text-muted;
 
-    height: 16px;
+    height: 15px;
     background: transparent;
     border-radius: 4px;
     border-width: 1px;
@@ -83,13 +84,13 @@ export component OledHeader inherits Rectangle {
     in property <string> title: "";
     in property <string> subtitle: "";
 
-    height: 34px;
+    height: 32px;
     background: transparent;
 
     Text {
         x: 0px;
         y: 0px;
-        height: 20px;
+        height: 18px;
         width: parent.width;
         text: root.title;
         font-family: OledTheme.font-sans;
@@ -102,7 +103,7 @@ export component OledHeader inherits Rectangle {
 
     Text {
         x: 0px;
-        y: 19px;
+        y: 18px;
         height: 14px;
         width: parent.width;
         text: root.subtitle;
@@ -114,14 +115,15 @@ export component OledHeader inherits Rectangle {
     }
 }
 
-// Footer required on every plugin: author, version, optional FORK badge with origin.
+// Compact metadata strip: author, version, optional FORK badge with origin.
+// Shown inside the settings overlay (legacy editors may still place it below the panel).
 export component PluginFooter inherits Rectangle {
     in property <string> author: "bxtrxyxl";
     in property <string> version: "0.1.0";
     in property <bool> forked: false;
     in property <string> fork-origin: "";
 
-    height: 26px;
+    height: 24px;
     background: transparent;
 
     // Hairline top divider.
@@ -134,9 +136,9 @@ export component PluginFooter inherits Rectangle {
     }
 
     HorizontalLayout {
-        x: 10px;
+        x: 0px;
         y: 1px;
-        width: parent.width - 20px;
+        width: parent.width;
         height: parent.height - 1px;
         spacing: 6px;
         alignment: start;

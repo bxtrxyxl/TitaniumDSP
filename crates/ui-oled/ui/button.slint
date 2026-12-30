@@ -1,4 +1,4 @@
-// Minimal outlined button with optional active (selected) state.
+// Minimal segmented button with optional active (selected) state.
 
 import { OledTheme } from "theme.slint";
 
@@ -9,7 +9,7 @@ export component OledButton inherits Rectangle {
 
     callback clicked();
 
-    height: 26px;
+    height: 24px;
     background: root.checked ? root.accent : OledTheme.surface-2;
     border-radius: OledTheme.radius-sm;
     border-width: 1px;
@@ -22,6 +22,7 @@ export component OledButton inherits Rectangle {
         font-family: OledTheme.font-sans;
         font-size: OledTheme.font-label;
         font-weight: 600;
+        letter-spacing: 0.4px;
         color: root.checked ? OledTheme.accent-contrast : OledTheme.text;
         horizontal-alignment: center;
         vertical-alignment: center;

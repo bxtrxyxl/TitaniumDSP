@@ -171,7 +171,7 @@ impl PluginLogic for KhsBitcrush {
 
     fn info() -> PluginInfo {
         let mut info = PluginInfo::new(
-            "kHs Bitcrush",
+            "Bitcrush.T",
             "bxtrxyxl",
             env!("CARGO_PKG_VERSION"),
             "khs-bitcrush",
@@ -339,7 +339,7 @@ impl PluginLogic for KhsBitcrush {
     fn editor(_params: std::sync::Arc<Self::Params>) -> Option<Box<dyn Editor>> {
         Some(
             aura_editor::AuraSlintEditor::new(
-                (620, 360),
+                (560, 190),
                 |ctx| {
                     let ui = AppWindow::new().expect("slint component");
                     let p = ctx.params.clone();

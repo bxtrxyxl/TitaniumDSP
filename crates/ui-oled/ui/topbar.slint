@@ -1,0 +1,51 @@
+// Compact one-line editor header: plugin title left, Bypass toggle + settings button right.
+// Author, version and FORK badge are kept in the settings overlay, not here.
+
+import { OledTheme } from "theme.slint";
+import { OledToggle } from "toggle.slint";
+import { OledSettingsButton } from "settings.slint";
+
+export component OledTopBar inherits Rectangle {
+    in property <string> title: "";
+    in-out property <bool> bypass: false;
+    in property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback settings-clicked();
+
+    height: 26px;
+    background: transparent;
+
+    Text {
+        x: 0px;
+        y: 0px;
+        width: parent.width - 126px;
+        height: parent.height;
+        text: root.title;
+        font-family: OledTheme.font-sans;
+        font-size: OledTheme.font-title;
+        font-weight: 600;
+        color: OledTheme.text;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    OledToggle {
+        x: parent.width - 116px;
+        y: 1px;
+        width: 82px;
+        height: 24px;
+        label: "Bypass";
+        checked <=> root.bypass;
+        toggled(v) => { root.bypass-changed(v); }
+    }
+
+    OledSettingsButton {
+        x: parent.width - 26px;
+        y: 0px;
+        width: 26px;
+        height: 26px;
+        active: root.settings-open;
+        clicked => { root.settings-clicked(); }
+    }
+}

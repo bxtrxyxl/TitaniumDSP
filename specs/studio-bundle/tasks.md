@@ -16,7 +16,10 @@
 - [x] `khs-stereo`: замеры референса, DSP, UI, тесты
 - [x] `khs-bitcrush`: замеры референса, DSP, UI, тесты
 - [x] `khs-distortion`: замеры референса, DSP, UI, тесты
+- [x] Компактный UI-редизайн `Bitcrush.T` / `Distortion.T`: шапка с Bypass и настройками, метаданные
+      (автор/версия/FORK) только в оверлее настроек, уплотнённые `@oled`-виджеты
 - [x] Сборка `StudioBundle.clap`, `cargo test --workspace`, `clap-validator`
+- [ ] Перенести компактный стиль и настройки-оверлей на `khs-stereo` и новые плагины (после оценки стиля)
 
 ## Следующие волны
 - [ ] kHs Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor

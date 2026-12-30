@@ -1,0 +1,125 @@
+// Settings affordance: tune-icon button + compact modal metadata sheet.
+// Author, version and FORK badge live here, never in the main editor chrome.
+
+import { OledTheme } from "theme.slint";
+import { PluginFooter } from "misc.slint";
+import { OledButton } from "button.slint";
+
+export component OledSettingsButton inherits Rectangle {
+    in property <bool> active: false;
+
+    callback clicked();
+
+    width: 26px;
+    height: 26px;
+    border-radius: OledTheme.radius-sm;
+    background: (touch.has-hover || root.active) ? OledTheme.surface-2 : transparent;
+    border-width: 1px;
+    border-color: (touch.has-hover || root.active) ? OledTheme.outline-active : transparent;
+
+    // Three tuning rails with accent handles.
+    Rectangle { x: 7px; y: 8px; width: 12px; height: 1px; background: (touch.has-hover || root.active) ? OledTheme.text : OledTheme.text-muted; }
+    Rectangle { x: 14px; y: 6px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.accent; }
+    Rectangle { x: 7px; y: 12px; width: 12px; height: 1px; background: (touch.has-hover || root.active) ? OledTheme.text : OledTheme.text-muted; }
+    Rectangle { x: 9px; y: 10px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.accent; }
+    Rectangle { x: 7px; y: 16px; width: 12px; height: 1px; background: (touch.has-hover || root.active) ? OledTheme.text : OledTheme.text-muted; }
+    Rectangle { x: 15px; y: 14px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.accent; }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component OledSettingsOverlay inherits Rectangle {
+    in property <string> title: "";
+    in property <string> description: "";
+    in property <string> author: "bxtrxyxl";
+    in property <string> version: "0.1.0";
+    in property <bool> forked: false;
+    in property <string> fork-origin: "";
+
+    callback closed();
+
+    background: rgba(0, 0, 0, 0.78);
+
+    // Backdrop: swallow input behind the sheet and close on click.
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => { root.closed(); }
+    }
+
+    Rectangle {
+        x: (parent.width - 320px) / 2;
+        y: (parent.height - 164px) / 2;
+        width: 320px;
+        height: 164px;
+        background: OledTheme.surface;
+        border-radius: OledTheme.radius-md;
+        border-width: 1px;
+        border-color: OledTheme.outline-active;
+
+        // Block backdrop clicks on the sheet itself.
+        TouchArea {
+            width: 100%;
+            height: 100%;
+        }
+
+        VerticalLayout {
+            padding: 14px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                height: 22px;
+                spacing: 8px;
+
+                Text {
+                    text: root.title;
+                    font-family: OledTheme.font-sans;
+                    font-size: OledTheme.font-title;
+                    font-weight: 600;
+                    color: OledTheme.text;
+                    vertical-alignment: center;
+                    horizontal-alignment: left;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+
+                OledButton {
+                    text: "Done";
+                    width: 48px;
+                    height: 22px;
+                    clicked => { root.closed(); }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: OledTheme.outline;
+            }
+
+            Text {
+                height: 30px;
+                text: root.description;
+                font-family: OledTheme.font-sans;
+                font-size: OledTheme.font-label;
+                color: OledTheme.text-muted;
+                wrap: word-wrap;
+                vertical-alignment: top;
+                overflow: elide;
+            }
+
+            Rectangle { vertical-stretch: 1; }
+
+            PluginFooter {
+                author: root.author;
+                version: root.version;
+                forked: root.forked;
+                fork-origin: root.fork-origin;
+            }
+        }
+    }
+}

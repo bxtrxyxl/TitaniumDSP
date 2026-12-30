@@ -153,7 +153,7 @@ impl PluginLogic for KhsDistortion {
 
     fn info() -> PluginInfo {
         let mut info = PluginInfo::new(
-            "kHs Distortion",
+            "Distortion.T",
             "bxtrxyxl",
             env!("CARGO_PKG_VERSION"),
             "khs-distortion",
@@ -324,7 +324,7 @@ impl PluginLogic for KhsDistortion {
     fn editor(_params: std::sync::Arc<Self::Params>) -> Option<Box<dyn Editor>> {
         Some(
             aura_editor::AuraSlintEditor::new(
-                (640, 400),
+                (580, 211),
                 |ctx| {
                     let ui = AppWindow::new().expect("slint component");
                     let p = ctx.params.clone();

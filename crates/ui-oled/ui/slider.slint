@@ -1,4 +1,4 @@
-// Minimal horizontal slider: 1px label row, 2px track, 8px thumb, mono value.
+// Minimal horizontal slider: label/value row, 2px hairline track, 6px thumb.
 
 import { OledTheme } from "theme.slint";
 
@@ -12,7 +12,7 @@ export component OledSlider inherits Rectangle {
 
     callback changed(float);
 
-    height: 40px;
+    height: 32px;
     background: transparent;
 
     property <float> range: max(0.000001, root.maximum - root.minimum);
@@ -21,32 +21,35 @@ export component OledSlider inherits Rectangle {
     Text {
         x: 0px;
         y: 0px;
-        height: 16px;
-        width: parent.width * 0.6;
+        height: 14px;
+        width: parent.width - 64px;
         text: root.label;
         font-family: OledTheme.font-sans;
         font-size: OledTheme.font-label;
         color: OledTheme.text-muted;
+        letter-spacing: 0.7px;
         vertical-alignment: center;
+        overflow: elide;
     }
 
     Text {
-        x: parent.width * 0.4;
+        x: parent.width - 64px;
         y: 0px;
-        height: 16px;
-        width: parent.width * 0.6;
+        height: 14px;
+        width: 64px;
         text: root.value-text;
         font-family: OledTheme.font-mono-family;
         font-size: OledTheme.font-mono;
         color: OledTheme.text;
         horizontal-alignment: right;
         vertical-alignment: center;
+        overflow: elide;
     }
 
     // Track.
     Rectangle {
         x: 0px;
-        y: 27px;
+        y: 21px;
         width: parent.width;
         height: 2px;
         border-radius: 1px;
@@ -56,7 +59,7 @@ export component OledSlider inherits Rectangle {
     // Fill.
     Rectangle {
         x: 0px;
-        y: 27px;
+        y: 21px;
         width: root.norm * parent.width;
         height: 2px;
         border-radius: 1px;
@@ -65,19 +68,19 @@ export component OledSlider inherits Rectangle {
 
     // Thumb.
     Rectangle {
-        x: clamp(root.norm * parent.width - 4px, 0px, max(0px, parent.width - 8px));
-        y: 24px;
-        width: 8px;
-        height: 8px;
-        border-radius: 4px;
+        x: clamp(root.norm * parent.width - 3px, 0px, max(0px, parent.width - 6px));
+        y: 19px;
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
         background: root.accent;
     }
 
     touch := TouchArea {
         x: 0px;
-        y: 16px;
+        y: 14px;
         width: parent.width;
-        height: 24px;
+        height: 18px;
         mouse-cursor: pointer;
 
         function update(mx: length) {

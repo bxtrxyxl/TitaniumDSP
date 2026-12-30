@@ -1,5 +1,5 @@
-// Vector rotary encoder: 270-degree track, 1.5px value arc, thin pointer, mono value.
-// Vertical drag changes the value; bipolar mode grows the arc from the top (12 o'clock).
+// Vector rotary encoder: 270-degree hairline track, 1.5px value arc, thin needle, mono value.
+// Vertical drag changes the value; bipolar mode grows the arc from 12 o'clock.
 
 import { OledTheme } from "theme.slint";
 
@@ -15,8 +15,8 @@ export component OledEncoder inherits Rectangle {
 
     callback changed(float);
 
-    width: 76px;
-    height: 96px;
+    width: 66px;
+    height: 84px;
     background: transparent;
 
     property <float> range: max(0.000001, root.maximum - root.minimum);
@@ -24,19 +24,19 @@ export component OledEncoder inherits Rectangle {
     property <float> val-angle: 135 + root.norm * 270;
     property <bool> show-arc: root.bipolar ? abs(root.val-angle - 270) > 0.5 : root.norm > 0.002;
 
-    pure function ax(a: float) -> float { 34 + 26 * cos(a * 1deg) }
-    pure function ay(a: float) -> float { 34 + 26 * sin(a * 1deg) }
+    pure function ax(a: float) -> float { 28 + 21 * cos(a * 1deg) }
+    pure function ay(a: float) -> float { 28 + 21 * sin(a * 1deg) }
 
     // Track (full 270-degree sweep).
     Path {
-        x: (parent.width - 68px) / 2;
+        x: (parent.width - 56px) / 2;
         y: 0px;
-        width: 68px;
-        height: 68px;
+        width: 56px;
+        height: 56px;
         viewbox-x: 0;
         viewbox-y: 0;
-        viewbox-width: 68;
-        viewbox-height: 68;
+        viewbox-width: 56;
+        viewbox-height: 56;
         stroke: touch.has-hover ? OledTheme.outline-active : OledTheme.outline;
         stroke-width: 1.5px;
 
@@ -44,8 +44,8 @@ export component OledEncoder inherits Rectangle {
         ArcTo {
             x: root.ax(405);
             y: root.ay(405);
-            radius-x: 26;
-            radius-y: 26;
+            radius-x: 21;
+            radius-y: 21;
             sweep: true;
             large-arc: true;
         }
@@ -53,14 +53,14 @@ export component OledEncoder inherits Rectangle {
 
     // Value arc (unipolar from 135deg, bipolar from 270deg).
     if root.show-arc : Path {
-        x: (parent.width - 68px) / 2;
+        x: (parent.width - 56px) / 2;
         y: 0px;
-        width: 68px;
-        height: 68px;
+        width: 56px;
+        height: 56px;
         viewbox-x: 0;
         viewbox-y: 0;
-        viewbox-width: 68;
-        viewbox-height: 68;
+        viewbox-width: 56;
+        viewbox-height: 56;
         stroke: root.accent;
         stroke-width: 2px;
 
@@ -71,47 +71,47 @@ export component OledEncoder inherits Rectangle {
         ArcTo {
             x: root.ax(root.val-angle);
             y: root.ay(root.val-angle);
-            radius-x: 26;
-            radius-y: 26;
+            radius-x: 21;
+            radius-y: 21;
             sweep: root.bipolar ? root.val-angle >= 270 : true;
             large-arc: root.bipolar ? false : root.norm > 0.6667;
         }
     }
 
-    // Pointer.
+    // Needle.
     Path {
-        x: (parent.width - 68px) / 2;
+        x: (parent.width - 56px) / 2;
         y: 0px;
-        width: 68px;
-        height: 68px;
+        width: 56px;
+        height: 56px;
         viewbox-x: 0;
         viewbox-y: 0;
-        viewbox-width: 68;
-        viewbox-height: 68;
+        viewbox-width: 56;
+        viewbox-height: 56;
         stroke: root.accent;
         stroke-width: 1.5px;
 
-        MoveTo { x: 34; y: 34; }
+        MoveTo { x: 28; y: 28; }
         LineTo {
-            x: 34 + 14 * cos(root.val-angle * 1deg);
-            y: 34 + 14 * sin(root.val-angle * 1deg);
+            x: 28 + 13 * cos(root.val-angle * 1deg);
+            y: 28 + 13 * sin(root.val-angle * 1deg);
         }
     }
 
     // Center cap.
     Rectangle {
-        x: (parent.width - 6px) / 2;
-        y: 31px;
-        width: 6px;
-        height: 6px;
-        border-radius: 3px;
+        x: (parent.width - 4px) / 2;
+        y: 26px;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
         background: root.accent;
     }
 
     Text {
-        y: 68px;
+        y: 58px;
         width: parent.width;
-        height: 15px;
+        height: 14px;
         text: root.value-text;
         font-family: OledTheme.font-mono-family;
         font-size: OledTheme.font-mono;
@@ -122,13 +122,14 @@ export component OledEncoder inherits Rectangle {
     }
 
     Text {
-        y: 83px;
+        y: 72px;
         width: parent.width;
-        height: 13px;
+        height: 12px;
         text: root.label;
         font-family: OledTheme.font-sans;
         font-size: OledTheme.font-label;
         color: OledTheme.text-muted;
+        letter-spacing: 0.8px;
         horizontal-alignment: center;
         vertical-alignment: center;
         overflow: elide;
@@ -136,7 +137,7 @@ export component OledEncoder inherits Rectangle {
 
     touch := TouchArea {
         width: parent.width;
-        height: 68px;
+        height: 70px;
         mouse-cursor: pointer;
         property <float> start-value: 0.0;
 
