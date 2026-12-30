@@ -1,0 +1,18 @@
+{
+  "slint": {
+    "version": "1.19.1",
+    "skills": ["slint"]
+  },
+  "lx-aura": {
+    "version": "0.18.1",
+    "skills": ["lx-aura"]
+  },
+  "lx-aura-editor": {
+    "version": "0.18.1",
+    "skills": ["lx-aura-editor"]
+  },
+  "clap-sys": {
+    "version": "0.6.0",
+    "skills": ["clap-sys"]
+  }
+}

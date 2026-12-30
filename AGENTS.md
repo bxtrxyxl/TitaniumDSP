@@ -61,3 +61,11 @@ Only `bxtrxyxl` is active now; a second author folder will be added later.
 5. Commit with a clear message (`feat(<plugin>): ...`) and open a PR:
    `gh pr create --fill --base main --head feat/<user>/<short-task>` (if `gh` is authenticated and a remote exists;
    otherwise report that the PR could not be opened and give the exact command).
+
+<!-- prsc:start -->
+## Скиллы проекта
+Стек: Rust workspace + CLAP-плагины (lx-aura 0.18.1) + Slint 1.19.1 (@oled, wgpu/FemtoVG) + realtime DSP
+- Rust: ОБЯЗАТЕЛЬНО `rust-router`, затем нужный `m*`; `rust-audio-dsp`; `unsafe-checker`.
+- UI: `frontend-design`; локально `.opencode/skills/slint/SKILL.md`.
+- AURA: локально `.opencode/skills/lx-aura/SKILL.md`.
+<!-- prsc:end -->
