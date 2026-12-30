@@ -82,6 +82,19 @@
   Допуски тестов: 0.08–0.30 dB. UI Ghost Precision 620x286 с UI SCALE 75/100/125 %.
   8 unit-тестов; `cargo test --workspace`, release-plugin сборка и `clap-validator`
   (148 passed, 0 failed, 44 skipped) пройдены.
+- `Shaper.T` (`plugins/bxtrxyxl/khs-shaper`): Hold/Mirror/Repeat wavefolder (kHs Shaper). Замеры:
+  `tools/analyzer/references/khs-shaper/` (static, linear, nonlinear, filter, behavior; генератор
+  `tools/analyzer/shaper_refs.py`). Модель: `u = 10^(drive/20)·x` (drive −6.02…+20 dB непрерывный,
+  у референса шаг 0.026 dB), фолдер с периодом `P = 1.00125587` и клипом `±Wc = ±(1−B)/G0`
+  (`B = 2⁻¹³`, `G0 = 0.99874574`), 4× оверсэмплинг 255-тапным Kaiser-sinc (`fc = 22.5 кГц`),
+  `WET_FIR` 192 тапа (компенсация ЛАХ/ФЧХ wet-тракта, 10 Гц…21 кГц ≤0.0086 дБ/0.31°), `DRY_FIR`
+  290 тапов (98 задержки + 192 компенсации; ≤23 кГц ≤0.0005 дБ/0.26°), latency 101, mix
+  `(1−m)·dry + m·wet`, опциональный пост-микс HPF 30 Гц (RBJ Q 0.7071), bypass — точный passthrough,
+  тишина → нули. 8 unit-тестов (статика, линейный отклик, гармоники, DC-фильтр, поведение, стерео,
+  сглаживание). UI Ghost Precision 620x286 с UI SCALE 75/100/125 %. `cargo test --workspace`,
+  release-plugin сборка и `clap-validator` (177 passed, 0 failed, 52 skipped) пройдены.
+  Известные приближения: Repeat 1 кГц (алиасинг пилы, 0.032/3°), спад wet выше 21.5 кГц,
+  cold-start референса.
 
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый

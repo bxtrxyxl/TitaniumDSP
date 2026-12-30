@@ -29,7 +29,7 @@
 - [x] Stereo.T — переименование kHs Stereo (UI, метаданные, NOTES)
 - [x] Limiter.T (kHs Limiter) — замеры, DSP (2 ms lookahead), UI, тесты, clap-validator
 - [x] Compressor.T (kHs Compressor) — замеры (static/modes/dynamics/bursts), DSP (RMS/Peak/Fast), UI, тесты, clap-validator
-- [ ] Shaper.T (kHs Shaper)
+- [x] Shaper.T (kHs Shaper) — замеры (static/linear/nonlinear/filter/behavior), DSP (4× oversampled Hold/Mirror/Repeat wavefolder, FIR-компенсация, latency 101), UI, тесты, clap-validator
 - [ ] Phaser.T (kHs Phaser)
 - [ ] Chorus.T (kHs Chorus)
 - [ ] Flanger.T (kHs Flanger)

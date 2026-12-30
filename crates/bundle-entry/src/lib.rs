@@ -24,6 +24,7 @@ static GETTERS: &[FactoryGetter] = &[
     khs_compressor::clap_factory,
     khs_distortion::clap_factory,
     khs_limiter::clap_factory,
+    khs_shaper::clap_factory,
 ];
 
 #[inline]

@@ -1,0 +1,82 @@
+{
+ "drive": {
+  "type": "AudioProcessorParameter",
+  "raw_value": 0.2313782125711441,
+  "min": null,
+  "max": null,
+  "valid_count": 1001,
+  "valid_sample": [
+   "\u22126.02\u202fdB",
+   "\u22125.99\u202fdB",
+   "\u22125.97\u202fdB",
+   "\u22125.94\u202fdB",
+   "\u22125.92\u202fdB",
+   "\u22125.89\u202fdB",
+   "+19.95\u202fdB",
+   "+19.97\u202fdB",
+   "+20.00\u202fdB"
+  ]
+ },
+ "mix": {
+  "type": "AudioProcessorParameter",
+  "raw_value": 1.0,
+  "min": 0.0,
+  "max": 100.0,
+  "valid_count": 191,
+  "valid_sample": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   98.0,
+   99.0,
+   100.0
+  ]
+ },
+ "dc_filter": {
+  "type": "AudioProcessorParameter",
+  "raw_value": 1.0,
+  "min": false,
+  "max": true,
+  "valid_count": 2,
+  "valid_sample": [
+   false,
+   true
+  ]
+ },
+ "bypass": {
+  "type": "AudioProcessorParameter",
+  "raw_value": 0.0,
+  "min": false,
+  "max": true,
+  "valid_count": 2,
+  "valid_sample": [
+   false,
+   true
+  ]
+ },
+ "loop_mode": {
+  "type": "AudioProcessorParameter",
+  "raw_value": 0.0,
+  "min": null,
+  "max": null,
+  "valid_count": 3,
+  "valid_sample": [
+   "Hold",
+   "Mirror",
+   "Repeat"
+  ]
+ },
+ "midi": {
+  "type": "AudioProcessorParameter",
+  "raw_value": 0.0,
+  "min": null,
+  "max": null,
+  "valid_count": 1,
+  "valid_sample": [
+   ""
+  ]
+ }
+}
