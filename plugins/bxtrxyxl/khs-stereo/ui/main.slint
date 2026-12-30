@@ -1,4 +1,4 @@
-// kHs Stereo reference — StudioBundle Ghost Precision OLED editor.
+// Stereo.T (kHs Stereo reference) — StudioBundle Ghost Precision OLED editor.
 import { OledTheme, OledPanel, OledEncoder, OledTopBar, OledSettingsOverlay } from "@oled";
 import "NotoSans-Regular.ttf";
 import "NotoSans-Bold.ttf";
@@ -12,7 +12,7 @@ export component AppWindow inherits Window {
     min-height: 244px;
     background: OledTheme.bg;
     default-font-family: OledTheme.sans;
-    title: "kHs Stereo";
+    title: "Stereo.T";
 
     in-out property <bool> p-bypass: false;
     in-out property <float> p-width: 100.0;
@@ -33,7 +33,7 @@ export component AppWindow inherits Window {
         spacing: 10px;
 
         OledTopBar {
-            title: "kHs Stereo";
+            title: "Stereo.T";
             subtitle: "M/S WIDTH / BALANCE";
             bypass <=> root.p-bypass;
             bypass-changed(v) => { root.bypass-changed(v); }
@@ -124,7 +124,7 @@ export component AppWindow inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
-        title: "kHs Stereo";
+        title: "Stereo.T";
         description: "M/S width, mid gain and equal-power balance.";
         author: "bxtrxyxl";
         version: "0.1.0";

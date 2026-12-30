@@ -1,4 +1,4 @@
-//! kHs Stereo reference: M/S width, mid gain, equal-power balance pan.
+//! Stereo.T (kHs Stereo reference): M/S width, mid gain, equal-power balance pan.
 //!
 //! Reference measurements (`tools/analyzer/references/khs-stereo/`):
 //! - width 0 % collapses to mono `L = R = (L + R) / 2`;
@@ -63,7 +63,7 @@ impl PluginLogic for KhStereo {
 
     fn info() -> PluginInfo {
         let mut info = PluginInfo::new(
-            "kHs Stereo",
+            "Stereo.T",
             "bxtrxyxl",
             env!("CARGO_PKG_VERSION"),
             "khs-stereo",
@@ -267,6 +267,14 @@ mod tests {
 
     fn peak(x: &[f32]) -> f32 {
         x.iter().fold(0.0_f32, |a, &v| a.max(v.abs()))
+    }
+
+    #[test]
+    fn info_uses_display_name_stereo_t_with_stable_ids() {
+        let info = KhStereo::info();
+        assert_eq!(info.name, "Stereo.T");
+        assert_eq!(info.clap_id, "com.bxtrxyxl.studio.khs-stereo");
+        assert_eq!(info.vst3_id, "com.bxtrxyxl.studio.khs-stereo");
     }
 
     #[test]

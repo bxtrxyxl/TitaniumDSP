@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "Stereo width / mid gain / equal-power balance (kHs Stereo reference, StudioBundle by bxtrxyxl)"
+description = "Stereo.T — stereo width / mid gain / equal-power balance (kHs Stereo reference, StudioBundle by bxtrxyxl)"
 
 [lib]
 crate-type = ["rlib"]
