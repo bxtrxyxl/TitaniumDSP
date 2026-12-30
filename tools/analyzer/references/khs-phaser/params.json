@@ -1,0 +1,51 @@
+{
+ "plugin": "kHs Phaser.vst3",
+ "sample_rate": 48000,
+ "parameters": {
+  "bypass": {
+   "default": false,
+   "type": "bool"
+  },
+  "order": {
+   "default": 3,
+   "min": 1,
+   "max": 7,
+   "step": 1,
+   "raw_default": 0.3333333333333333
+  },
+  "cutoff": {
+   "default_hz": 500.0,
+   "min_hz": 40.0,
+   "max_hz": 10000.0,
+   "raw_mapping": "hz = 40 * 250^raw (log)"
+  },
+  "depth": {
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%"
+  },
+  "rate": {
+   "default_hz": 0.6,
+   "min_hz": 0.05,
+   "max_hz": 6.0,
+   "raw_mapping": "hz = 0.05 * 120^raw (log)"
+  },
+  "spread": {
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%"
+  },
+  "mix": {
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%"
+  },
+  "midi": {
+   "default": "",
+   "type": "string"
+  }
+ }
+}

@@ -95,6 +95,18 @@
   release-plugin сборка и `clap-validator` (177 passed, 0 failed, 52 skipped) пройдены.
   Известные приближения: Repeat 1 кГц (алиасинг пилы, 0.032/3°), спад wet выше 21.5 кГц,
   cold-start референса.
+- `Phaser.T` (`plugins/bxtrxyxl/khs-phaser`): 1–7 каскадных RBJ allpass-биквадов (Q = 1/√2,
+  c0 = (1−α)/(1+α), c1 = −2cos ω0/(1+α)), mix `(1−m/2)x + (m/2)AP^N`, треугольный LFO в
+  лог-частоте (впадина в фазе 0), `fc = min(cutoff·exp(0.027608·depth·T), 0.49·SR)`, правый канал
+  ведёт на `1.8°·spread`, фаза копится в f64 (f32-аккумулятор уплывал на 0.3° за 3.6 с), LFO
+  свободно бежит в тишине, bypass/mix0 — точный passthrough, latency 0. Замеры:
+  `tools/analyzer/references/khs-phaser/` (params/static/lfo/behavior; генератор
+  `tools/analyzer/phaser_refs.py`). Подгонка: импульс `h[0..24]` ≤6.1e-7, комплексный отклик
+  ≤8.2e-4, LFO-амплитуда 0.027608·depth (0.42 % уже 4·ln2/100), фаза 0.00°, ошибка fc ≤4e-4.
+  8 unit-тестов. UI Ghost Precision 620x286 (OledSegmented ORDER 1..7, 5 энкодеров) с UI SCALE
+  75/100/125 %. `cargo test --workspace`, release-plugin сборка и `clap-validator`
+  (206 passed, 0 failed, 60 skipped) пройдены. Приближение: cold-start rate-рамп референса
+  (фазовый сдвиг при загрузке с не-дефолтным rate) не моделируется; смувер rate 75 мс.
 
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый

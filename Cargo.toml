@@ -10,6 +10,7 @@ members = [
     "plugins/bxtrxyxl/khs-distortion",
     "plugins/bxtrxyxl/khs-limiter",
     "plugins/bxtrxyxl/khs-shaper",
+    "plugins/bxtrxyxl/khs-phaser",
     "tools/bundle-sync",
 ]
 

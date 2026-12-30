@@ -30,7 +30,7 @@
 - [x] Limiter.T (kHs Limiter) — замеры, DSP (2 ms lookahead), UI, тесты, clap-validator
 - [x] Compressor.T (kHs Compressor) — замеры (static/modes/dynamics/bursts), DSP (RMS/Peak/Fast), UI, тесты, clap-validator
 - [x] Shaper.T (kHs Shaper) — замеры (static/linear/nonlinear/filter/behavior), DSP (4× oversampled Hold/Mirror/Repeat wavefolder, FIR-компенсация, latency 101), UI, тесты, clap-validator
-- [ ] Phaser.T (kHs Phaser)
+- [x] Phaser.T (kHs Phaser) — замеры (static/lfo/behavior), DSP (1–7 каскадных RBJ allpass, треугольный LFO в лог-частоте 0.027608·depth, spread 1.8°·spread, mix (1−m/2)x+(m/2)AP), UI, тесты, clap-validator
 - [ ] Chorus.T (kHs Chorus)
 - [ ] Flanger.T (kHs Flanger)
 - [ ] Ensemble.T (kHs Ensemble)

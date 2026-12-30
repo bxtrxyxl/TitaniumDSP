@@ -410,6 +410,7 @@ dependencies = [
  "khs-compressor",
  "khs-distortion",
  "khs-limiter",
+ "khs-phaser",
  "khs-shaper",
  "khs-stereo",
 ]
@@ -2243,6 +2244,17 @@ dependencies = [
 
 [[package]]
 name = "khs-limiter"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-phaser"
 version = "0.1.0"
 dependencies = [
  "dsp-core",

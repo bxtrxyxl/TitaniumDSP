@@ -18,3 +18,4 @@ khs-compressor = { path = "../../plugins/bxtrxyxl/khs-compressor" }
 khs-distortion = { path = "../../plugins/bxtrxyxl/khs-distortion" }
 khs-limiter = { path = "../../plugins/bxtrxyxl/khs-limiter" }
 khs-shaper = { path = "../../plugins/bxtrxyxl/khs-shaper" }
+khs-phaser = { path = "../../plugins/bxtrxyxl/khs-phaser" }
