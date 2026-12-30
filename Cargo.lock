@@ -407,6 +407,7 @@ version = "0.1.0"
 dependencies = [
  "clap-sys",
  "khs-bitcrush",
+ "khs-chorus",
  "khs-compressor",
  "khs-distortion",
  "khs-limiter",
@@ -2211,6 +2212,17 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "khs-bitcrush"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-chorus"
 version = "0.1.0"
 dependencies = [
  "dsp-core",

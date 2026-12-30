@@ -1,0 +1,168 @@
+// Chorus.T (kHs Chorus reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledSegmented, OledTopBar, OledSettingsOverlay } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 286px;
+    min-width: 620px;
+    min-height: 286px;
+    background: OledTheme.bg;
+    default-font-family: OledTheme.sans;
+    title: "Chorus.T";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <int> p-taps: 0;
+    in-out property <float> p-delay: 4.0;
+    in-out property <float> p-depth: 4.0;
+    in-out property <float> p-rate: 0.6;
+    in-out property <float> p-spread: 100.0;
+    in-out property <float> p-mix: 100.0;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback taps-changed(int);
+    callback delay-changed(float);
+    callback depth-changed(float);
+    callback rate-changed(float);
+    callback spread-changed(float);
+    callback mix-changed(float);
+    callback scale-changed(int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        OledTopBar {
+            title: "Chorus.T";
+            subtitle: "MODULATED DELAY";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "TAPS";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "modulated delay voices · drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    OledSegmented {
+                        height: 26px;
+                        items: ["2", "3"];
+                        selected <=> root.p-taps;
+                        changed(i) => { root.taps-changed(i); }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "DELAY";
+                            minimum: 0.5;
+                            maximum: 100.0;
+                            default-value: 4.0;
+                            value <=> root.p-delay;
+                            value-text: (round(root.p-delay * 10) / 10) + " ms";
+                            changed(v) => { root.delay-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "RATE";
+                            minimum: 0.05;
+                            maximum: 10.0;
+                            default-value: 0.6;
+                            value <=> root.p-rate;
+                            value-text: (round(root.p-rate * 100) / 100) + " Hz";
+                            changed(v) => { root.rate-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "DEPTH";
+                            minimum: 0.5;
+                            maximum: 100.0;
+                            default-value: 4.0;
+                            value <=> root.p-depth;
+                            value-text: (round(root.p-depth * 10) / 10) + " ms";
+                            changed(v) => { root.depth-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "SPREAD";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-spread;
+                            value-text: round(root.p-spread) + " %";
+                            changed(v) => { root.spread-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "MIX";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-mix;
+                            value-text: round(root.p-mix) + " %";
+                            changed(v) => { root.mix-changed(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "Chorus.T";
+        description: "2/3 tap modulated-delay chorus with log-tapered delay, depth and rate, stereo spread and dry/wet mix.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); };
+        closed => { root.settings-open = false; }
+    }
+}

@@ -107,6 +107,20 @@
   75/100/125 %. `cargo test --workspace`, release-plugin сборка и `clap-validator`
   (206 passed, 0 failed, 60 skipped) пройдены. Приближение: cold-start rate-рамп референса
   (фазовый сдвиг при загрузке с не-дефолтным rate) не моделируется; смувер rate 75 мс.
+- `Chorus.T` (`plugins/bxtrxyxl/khs-chorus`): 2/3-тапный модулируемый delay (kHs Chorus).
+  Замеры: `tools/analyzer/references/khs-chorus/` (params/static/lfo/behavior; генератор
+  `tools/analyzer/chorus_refs.py`). Модель: LFO `θ(n) = 2π·rate·n/SR` (f64, старт 0),
+  `d = base + 1 + A(1 + sin(θ+ψ))` с `A = depth/2` в сэмплах, чтение Catmull-Rom 4 тапа.
+  taps 2: dry `1−m/2`, g `0.5m`, ψ_R = π·spread/100; taps 3: dry `1−m`, g `0.6m`, голоса
+  A/B/C на базах `0 / 0.5·delay / delay` с ψ `0 / +120° / −120°`, spread только переключает
+  гейны B (R) и C (L). Своя линия задержки на канал (pow2 ≥ 200 ms), bypass passthrough,
+  latency 0, LFO free-run в тишине. Смуверы: delay log(20), rate log(75), depth/spread/mix exp(20).
+  Тесты 8 passed (static rows tol 2e-3 / 2e-2 при delay 100, max-delay centroid/area,
+  lfo cycles с t3_cycle_67.5 tol 5e-2 из-за перекрытия окон, behavior, silence split,
+  smoothing, block split). Приближения: cold-start рамп и LFO timing wander референса
+  (до ~2 сэмплов при depth 100) не воспроизводятся. UI Ghost Precision 620x286 (TAPS 2/3,
+  5 энкодеров) с UI SCALE 75/100/125 %. `cargo test --workspace`, release-plugin сборка и
+  `clap-validator` (235 passed, 0 failed, 68 skipped) пройдены.
 
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый
