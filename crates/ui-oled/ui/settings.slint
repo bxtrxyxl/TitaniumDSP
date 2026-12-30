@@ -1,9 +1,10 @@
-// Settings affordance: tune-icon button + compact modal metadata sheet.
-// Author, version and FORK badge live here, never in the main editor chrome.
+// Settings affordance: gear button + compact modal sheet.
+// Author, version, FORK badge and the persisted UI scale live here, never in the main chrome.
 
 import { OledTheme } from "theme.slint";
 import { PluginFooter } from "misc.slint";
 import { OledButton } from "button.slint";
+import { OledSlider } from "slider.slint";
 
 export component OledSettingsButton inherits Rectangle {
     in property <bool> active: false;
@@ -12,18 +13,19 @@ export component OledSettingsButton inherits Rectangle {
 
     width: 26px;
     height: 26px;
-    border-radius: OledTheme.radius-sm;
-    background: (touch.has-hover || root.active) ? OledTheme.surface-2 : transparent;
+    border-radius: 13px;
+    background: (touch.has-hover || root.active) ? OledTheme.dial : transparent;
     border-width: 1px;
-    border-color: (touch.has-hover || root.active) ? OledTheme.outline-active : transparent;
+    border-color: (touch.has-hover || root.active) ? OledTheme.outline-hi : OledTheme.outline;
+    animate background { duration: 130ms; easing: ease-out; }
+    animate border-color { duration: 130ms; easing: ease-out; }
 
-    // Three tuning rails with accent handles.
-    Rectangle { x: 7px; y: 8px; width: 12px; height: 1px; background: (touch.has-hover || root.active) ? OledTheme.text : OledTheme.text-muted; }
-    Rectangle { x: 14px; y: 6px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.accent; }
-    Rectangle { x: 7px; y: 12px; width: 12px; height: 1px; background: (touch.has-hover || root.active) ? OledTheme.text : OledTheme.text-muted; }
-    Rectangle { x: 9px; y: 10px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.accent; }
-    Rectangle { x: 7px; y: 16px; width: 12px; height: 1px; background: (touch.has-hover || root.active) ? OledTheme.text : OledTheme.text-muted; }
-    Rectangle { x: 15px; y: 14px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.accent; }
+    Rectangle { x: 6px; y: 8px; width: 14px; height: 1px; background: OledTheme.text; }
+    Rectangle { x: 14px; y: 6px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.text; }
+    Rectangle { x: 6px; y: 13px; width: 14px; height: 1px; background: OledTheme.text; }
+    Rectangle { x: 8px; y: 11px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.text; }
+    Rectangle { x: 6px; y: 18px; width: 14px; height: 1px; background: OledTheme.text; }
+    Rectangle { x: 15px; y: 16px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.text; }
 
     touch := TouchArea {
         width: 100%;
@@ -40,10 +42,13 @@ export component OledSettingsOverlay inherits Rectangle {
     in property <string> version: "0.1.0";
     in property <bool> forked: false;
     in property <string> fork-origin: "";
+    // 0 = 75 %, 1 = 100 %, 2 = 125 % (matches lx-aura-editor UiZoom steps).
+    in-out property <float> scale-step: 1.0;
 
     callback closed();
+    callback scale-changed(int);
 
-    background: rgba(0, 0, 0, 0.78);
+    background: rgba(0, 0, 0, 0.80);
 
     // Backdrop: swallow input behind the sheet and close on click.
     TouchArea {
@@ -53,14 +58,14 @@ export component OledSettingsOverlay inherits Rectangle {
     }
 
     Rectangle {
-        x: (parent.width - 320px) / 2;
-        y: (parent.height - 164px) / 2;
-        width: 320px;
-        height: 164px;
-        background: OledTheme.surface;
-        border-radius: OledTheme.radius-md;
+        x: (parent.width - 340px) / 2;
+        y: (parent.height - 190px) / 2;
+        width: 340px;
+        height: 190px;
+        background: OledTheme.bg;
+        border-radius: OledTheme.r-lg;
         border-width: 1px;
-        border-color: OledTheme.outline-active;
+        border-color: OledTheme.outline-hi;
 
         // Block backdrop clicks on the sheet itself.
         TouchArea {
@@ -69,28 +74,29 @@ export component OledSettingsOverlay inherits Rectangle {
         }
 
         VerticalLayout {
-            padding: 14px;
-            spacing: 10px;
+            padding: 16px;
+            spacing: 8px;
 
             HorizontalLayout {
-                height: 22px;
+                height: 24px;
                 spacing: 8px;
 
                 Text {
                     text: root.title;
-                    font-family: OledTheme.font-sans;
-                    font-size: OledTheme.font-title;
-                    font-weight: 600;
+                    horizontal-stretch: 1;
+                    font-family: OledTheme.sans;
+                    font-size: 14px;
+                    font-weight: 700;
+                    letter-spacing: 1px;
                     color: OledTheme.text;
                     vertical-alignment: center;
                     horizontal-alignment: left;
-                    horizontal-stretch: 1;
                     overflow: elide;
                 }
 
                 OledButton {
                     text: "Done";
-                    width: 48px;
+                    width: 52px;
                     height: 22px;
                     clicked => { root.closed(); }
                 }
@@ -102,14 +108,27 @@ export component OledSettingsOverlay inherits Rectangle {
             }
 
             Text {
-                height: 30px;
+                height: 32px;
                 text: root.description;
-                font-family: OledTheme.font-sans;
-                font-size: OledTheme.font-label;
-                color: OledTheme.text-muted;
+                font-family: OledTheme.sans;
+                font-size: 11px;
+                color: OledTheme.muted;
                 wrap: word-wrap;
                 vertical-alignment: top;
                 overflow: elide;
+            }
+
+            OledSlider {
+                label: "UI SCALE";
+                minimum: 0.0;
+                maximum: 2.0;
+                default-value: 1.0;
+                steps: 3;
+                value <=> root.scale-step;
+                value-text: root.scale-step < 0.5 ? "75 %" : (root.scale-step > 1.5 ? "125 %" : "100 %");
+                changed(v) => {
+                    root.scale-changed(v < 0.5 ? 75 : (v > 1.5 ? 125 : 100));
+                }
             }
 
             Rectangle { vertical-stretch: 1; }

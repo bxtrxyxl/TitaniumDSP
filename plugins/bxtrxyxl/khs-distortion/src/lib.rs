@@ -321,11 +321,18 @@ impl PluginLogic for KhsDistortion {
     }
 
     #[cfg(feature = "backend-wgpu")]
-    fn editor(_params: std::sync::Arc<Self::Params>) -> Option<Box<dyn Editor>> {
+    fn editor(params: std::sync::Arc<Self::Params>) -> Option<Box<dyn Editor>> {
+        use aura_editor::typed::LxSlintEditor;
+        use aura_editor::ui_zoom::{UiZoom, apply_ui_zoom};
+
+        let zoom = UiZoom::new(720, 298);
+        let build_zoom = zoom.clone();
+        let sync_zoom = zoom.clone();
         Some(
-            aura_editor::AuraSlintEditor::new(
-                (580, 211),
-                |ctx| {
+            LxSlintEditor::new_with_zoom(
+                params,
+                zoom,
+                move |ctx| {
                     let ui = AppWindow::new().expect("slint component");
                     let p = ctx.params.clone();
                     ui.on_drive_changed(move |v| p.set_plain(P::Drive.id(), f64::from(v)));
@@ -343,9 +350,15 @@ impl PluginLogic for KhsDistortion {
                     ui.on_type_changed(move |v| p.set_plain(P::Kind.id(), f64::from(v)));
                     let p = ctx.params.clone();
                     ui.on_bypass_changed(move |v| p.set_plain(P::Bypass.id(), if v { 1.0 } else { 0.0 }));
+                    let zoom = build_zoom.clone();
+                    let ctx_scale = ctx.clone();
+                    ui.on_scale_changed(move |percent| {
+                        let percent = u32::try_from(percent).unwrap_or(100);
+                        apply_ui_zoom(&zoom, |w, h| ctx_scale.request_resize(w, h), percent);
+                    });
                     ui
                 },
-                |ui, ctx| {
+                move |ui, ctx| {
                     let g = |id| ctx.params.get_plain(id).unwrap_or(0.0);
                     let bypass = g(P::Bypass.id()) > 0.5;
                     if ui.get_p_bypass() != bypass {
@@ -354,6 +367,14 @@ impl PluginLogic for KhsDistortion {
                     let dc = g(P::DcFilter.id()) > 0.5;
                     if ui.get_p_dc() != dc {
                         ui.set_p_dc(dc);
+                    }
+                    let scale_step = match sync_zoom.percent() {
+                        75 => 0.0,
+                        125 => 2.0,
+                        _ => 1.0,
+                    };
+                    if (ui.get_p_scale_step() - scale_step).abs() > 0.001 {
+                        ui.set_p_scale_step(scale_step);
                     }
                     #[allow(clippy::cast_possible_truncation)]
                     let set = |cur: f32, v: f64, eps: f32, setter: &dyn Fn(f32)| {

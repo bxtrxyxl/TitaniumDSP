@@ -1,17 +1,15 @@
-// Surface card: #0A0A0A / #0E0E0E, 1px #1E1E1E outline (#333333 when active/hover), 8px radius.
+// Ghost Precision card: transparent #000000 canvas, 1px white-16% outline, 14px radius.
 // Accepts children through `@children`.
 
 import { OledTheme } from "theme.slint";
 
 export component OledPanel inherits Rectangle {
     in property <bool> active: false;
-    in property <bool> raised: false;
-    in property <color> fill: root.raised ? OledTheme.surface-2 : OledTheme.surface;
 
-    background: root.fill;
-    border-radius: OledTheme.radius-md;
+    background: transparent;
+    border-radius: OledTheme.r-lg;
     border-width: 1px;
-    border-color: root.active ? OledTheme.outline-active : OledTheme.outline;
+    border-color: root.active ? OledTheme.outline-hi : OledTheme.outline;
 
     @children
 }

@@ -1,4 +1,4 @@
-// Bitcrush.T — StudioBundle Material OLED True Black editor.
+// Bitcrush.T — StudioBundle Ghost Precision OLED editor.
 import { OledTheme, OledPanel, OledEncoder, OledSlider, OledTopBar, OledSettingsOverlay } from "@oled";
 import "NotoSans-Regular.ttf";
 import "NotoSans-Bold.ttf";
@@ -6,16 +6,16 @@ import "JetBrainsMono-Regular.ttf";
 import "JetBrainsMono-Bold.ttf";
 
 export component AppWindow inherits Window {
-    preferred-width: 560px;
-    preferred-height: 190px;
-    min-width: 560px;
-    min-height: 190px;
+    preferred-width: 656px;
+    preferred-height: 246px;
+    min-width: 656px;
+    min-height: 246px;
     background: OledTheme.bg;
-    default-font-family: "Noto Sans";
+    default-font-family: OledTheme.sans;
     title: "Bitcrush.T";
 
     in-out property <bool> p-bypass: false;
-    in-out property <float> p-rate-norm: 0.5;
+    in-out property <float> p-rate-norm: 0.640382;
     in property <string> p-rate-text: "6000 Hz";
     in-out property <float> p-bits: 16.0;
     in-out property <float> p-adc: 100.0;
@@ -23,6 +23,7 @@ export component AppWindow inherits Window {
     in-out property <float> p-dither: 0.0;
     in-out property <float> p-quantize: 100.0;
     in-out property <float> p-mix: 100.0;
+    in-out property <float> p-scale-step: 1.0;
 
     private property <bool> settings-open: false;
 
@@ -34,108 +35,159 @@ export component AppWindow inherits Window {
     callback dither-changed(float);
     callback quantize-changed(float);
     callback mix-changed(float);
+    callback scale-changed(int);
 
     VerticalLayout {
-        padding: 12px;
-        spacing: 8px;
+        padding: 16px;
+        spacing: 10px;
 
         OledTopBar {
             title: "Bitcrush.T";
+            subtitle: "SAMPLE-RATE / BIT DEPTH";
             bypass <=> root.p-bypass;
             bypass-changed(v) => { root.bypass-changed(v); }
             settings-open: root.settings-open;
             settings-clicked => { root.settings-open = !root.settings-open; }
         }
 
-        OledPanel {
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
             vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
             HorizontalLayout {
-                padding: 12px;
-                spacing: 12px;
+                vertical-stretch: 1;
+                spacing: 10px;
 
-                // Left: main encoders, centered and spread across the column.
-                VerticalLayout {
+                // Left: main rotary bank.
+                OledPanel {
                     horizontal-stretch: 1;
-                    alignment: center;
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
 
-                    HorizontalLayout {
-                        spacing: 4px;
-                        alignment: space-around;
-
-                        OledEncoder {
-                            label: "RATE";
-                            minimum: 0.0;
-                            maximum: 1.0;
-                            value <=> root.p-rate-norm;
-                            value-text: root.p-rate-text;
-                            changed(v) => { root.rate-changed(v); }
+                        HorizontalLayout {
+                            height: 18px;
+                            spacing: 8px;
+                            Text {
+                                text: "ROTARY";
+                                font-family: OledTheme.sans;
+                                font-size: 10px;
+                                font-weight: 600;
+                                letter-spacing: 1.2px;
+                                color: OledTheme.text;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "drag · shift = fine · double-click resets";
+                                horizontal-stretch: 1;
+                                font-family: OledTheme.sans;
+                                font-size: 10px;
+                                color: OledTheme.muted;
+                                vertical-alignment: center;
+                                overflow: elide;
+                            }
                         }
 
-                        OledEncoder {
-                            label: "BITS";
-                            minimum: 1.0;
-                            maximum: 16.0;
-                            value <=> root.p-bits;
-                            value-text: round(root.p-bits * 10) / 10 + " bit";
-                            changed(v) => { root.bits-changed(v); }
-                        }
+                        HorizontalLayout {
+                            vertical-stretch: 1;
+                            spacing: 0px;
+                            alignment: space-around;
 
-                        OledEncoder {
-                            label: "QUANTIZE";
-                            minimum: 0.0;
-                            maximum: 100.0;
-                            value <=> root.p-quantize;
-                            value-text: round(root.p-quantize) + " %";
-                            changed(v) => { root.quantize-changed(v); }
-                        }
+                            OledEncoder {
+                                label: "RATE";
+                                minimum: 0.0;
+                                maximum: 1.0;
+                                default-value: 0.640382;
+                                value <=> root.p-rate-norm;
+                                value-text: root.p-rate-text;
+                                changed(v) => { root.rate-changed(v); }
+                            }
 
-                        OledEncoder {
-                            label: "MIX";
-                            minimum: 0.0;
-                            maximum: 100.0;
-                            value <=> root.p-mix;
-                            value-text: round(root.p-mix) + " %";
-                            changed(v) => { root.mix-changed(v); }
+                            OledEncoder {
+                                label: "BITS";
+                                minimum: 1.0;
+                                maximum: 16.0;
+                                default-value: 16.0;
+                                value <=> root.p-bits;
+                                value-text: round(root.p-bits * 10) / 10 + " bit";
+                                changed(v) => { root.bits-changed(v); }
+                            }
+
+                            OledEncoder {
+                                label: "QUANTIZE";
+                                minimum: 0.0;
+                                maximum: 100.0;
+                                default-value: 100.0;
+                                value <=> root.p-quantize;
+                                value-text: round(root.p-quantize) + " %";
+                                changed(v) => { root.quantize-changed(v); }
+                            }
+
+                            OledEncoder {
+                                label: "MIX";
+                                minimum: 0.0;
+                                maximum: 100.0;
+                                default-value: 100.0;
+                                value <=> root.p-mix;
+                                value-text: round(root.p-mix) + " %";
+                                changed(v) => { root.mix-changed(v); }
+                            }
                         }
                     }
                 }
 
-                Rectangle {
-                    width: 1px;
-                    background: OledTheme.outline;
-                }
+                // Right: converter quality and dither.
+                OledPanel {
+                    width: 208px;
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 8px;
 
-                // Right: secondary conversion controls.
-                VerticalLayout {
-                    width: 184px;
-                    spacing: 6px;
-                    alignment: center;
+                        Text {
+                            height: 18px;
+                            text: "CONVERSION";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
 
-                    OledSlider {
-                        label: "ADC QUALITY";
-                        minimum: 0.0;
-                        maximum: 100.0;
-                        value <=> root.p-adc;
-                        value-text: round(root.p-adc) + " %";
-                        changed(v) => { root.adc-changed(v); }
-                    }
+                        OledSlider {
+                            label: "ADC QUALITY";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-adc;
+                            value-text: round(root.p-adc) + " %";
+                            changed(v) => { root.adc-changed(v); }
+                        }
 
-                    OledSlider {
-                        label: "DAC QUALITY";
-                        minimum: 0.0;
-                        maximum: 100.0;
-                        value <=> root.p-dac;
-                        value-text: round(root.p-dac) + " %";
-                        changed(v) => { root.dac-changed(v); }
-                    }
+                        OledSlider {
+                            label: "DAC QUALITY";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 0.0;
+                            value <=> root.p-dac;
+                            value-text: round(root.p-dac) + " %";
+                            changed(v) => { root.dac-changed(v); }
+                        }
 
-                    OledSlider {
-                        label: "DITHER";
-                        minimum: 0.0;
-                        maximum: 100.0;
-                        value <=> root.p-dither;
-                        value-text: round(root.p-dither) + " %";
-                        changed(v) => { root.dither-changed(v); }
+                        OledSlider {
+                            label: "DITHER";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 0.0;
+                            value <=> root.p-dither;
+                            value-text: round(root.p-dither) + " %";
+                            changed(v) => { root.dither-changed(v); }
+                        }
                     }
                 }
             }
@@ -153,6 +205,8 @@ export component AppWindow inherits Window {
         version: "0.1.0";
         forked: false;
         fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); }
         closed => { root.settings-open = false; }
     }
 }

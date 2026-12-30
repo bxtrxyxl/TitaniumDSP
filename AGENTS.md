@@ -6,8 +6,9 @@ opening this repository MUST follow the pipeline below automatically, without as
 ## 0. Project in one paragraph
 Single-file multi-plugin CLAP bundle `StudioBundle.clap` (Rust workspace, `lx-aura` = AURA 0.18.1, Slint UI,
 FemtoVG/wgpu) for two authors. Each plugin is an independent rlib crate in `plugins/<author>/<plugin>`,
-registered in `crates/bundle-entry`. Shared DSP lives in `crates/dsp-core`; shared Material OLED True Black UI
-lives in `crates/ui-oled`. Read `specs/studio-bundle/{spec,plan,tasks}.md` and `STATE.md` before work.
+registered in `crates/bundle-entry`. Shared DSP lives in `crates/dsp-core`; shared Ghost Precision OLED UI
+lives in `crates/ui-oled` (canonical reference: `design/oled-concepts/01-ghost-precision.slint`).
+Read `specs/studio-bundle/{spec,plan,tasks}.md` and `STATE.md` before work.
 Only `bxtrxyxl` is active now; a second author folder will be added later.
 
 ## 1. Start of every task (automatic)
@@ -28,7 +29,8 @@ Only `bxtrxyxl` is active now; a second author folder will be added later.
   (`com.<you>.studio.<new-name>`), keeps `forked_from` metadata and adds the FORK badge in the UI footer.
 - Do not weaken `.github/CODEOWNERS`, branch protection scripts, or the release workflow unless the task is
   explicitly about repository administration.
-- Every plugin metadata (`vendor`) and UI footer MUST show the plugin author and version; forks show `FORK` + origin.
+- Every plugin metadata (`vendor`) and UI footer (inside the settings overlay) MUST show the plugin author and
+  version; forks show `FORK` + origin.
 
 ## 3. DSP and real-time rules (hard rule)
 - Inside `process()` and anything it calls: **no heap allocation, no `Mutex`/`RwLock`, no file/console I/O,
@@ -38,10 +40,20 @@ Only `bxtrxyxl` is active now; a second author folder will be added later.
 - Nonlinear stages (saturation/distortion/limiter) use 4x/8x oversampling (`dsp_core::Oversampler`).
 - Audio ↔ GUI only via lock-free structures (atomics, `rtrb`/`ringbuf`, preallocated buffers).
 - Silence auto-bypass: when input is silent, skip heavy DSP and keep state decaying cleanly.
-- UI: reuse `crates/ui-oled` components (`@oled` import) — pure black `#000000` background, `#0A0A0A`/`#0E0E0E`
-  panels, `1px #1E1E1E` outline (`#333333` active), 6–8 px radius, `#EDEDED` text, `#737373` labels,
-  JetBrains Mono for numbers, thin 1.5–2 px arcs/lines, no gradients/shadows, accent `#FFFFFF` by default,
-  service colors only where meaningful. No always-running Slint timers/animations.
+- UI: reuse `crates/ui-oled` components (`@oled` import); canonical style `design/oled-concepts/01-ghost-precision.slint`.
+  - Canvas `#000000`; panels transparent with `1px` outline `rgba(255,255,255,0.16)` (hover/active `0.36`); radii
+    `14/10/7 px`; gray only on rotary bodies (`#141414`, rim `#2E2E2E`). Text `#F2F2F2`, muted `rgba(255,255,255,0.52)`,
+    faint `rgba(255,255,255,0.24)`, ghost `rgba(255,255,255,0.06)`; Noto Sans + JetBrains Mono; white accent `#FFFFFF`.
+  - Service colors only where meaningful (meter zones, EQ dot + its readout, ACTIVE/BYPASSED status): red `#FF2D2D`,
+    amber `#FFB300`, lime `#AAFF00`, cyan `#00E5FF`, violet `#B16BFF`, plus pink `#FF3EA5` for the 6th EQ band.
+    No legends or decorative coloring.
+  - No decorative gradients/shadows; allowed functional gradients: white EQ tint (`0.18 -> 0.055 -> 0`) and meter zones.
+    No timers or always-running animations; declarative `animate` on property changes is allowed. Segmented control:
+    single track + one white pill (leading edge 100 ms, trailing edge 145 ms with soft overshoot).
+  - UX: double-click resets, `Shift + drag` is fine adjust, live readouts, Bypass dims content
+    (`opacity: bypass ? 0.35 : 1.0`, 200 ms) and shows LED + `ACTIVE`/`BYPASSED`. Author/version/FORK footer lives
+    only in the settings overlay. Every plugin's settings overlay has at least a UI scale slider (75/100/125 %)
+    wired with `LxSlintEditor` + `UiZoom` + `apply_ui_zoom` / host `request_resize`.
 
 ## 4. Research and reverse-engineering rules
 - Before modelling a plugin, measure the installed reference with `tools/analyzer` (VST3 via `pedalboard`)

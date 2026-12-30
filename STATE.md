@@ -24,9 +24,22 @@
   - `khs-bitcrush` → отображаемое имя `Bitcrush.T`, редактор 560×190; `khs-distortion` → `Distortion.T`,
     580×211. Метаданные/FORK убраны из основного экрана, Bypass — в шапку. `clap_id`/`vst3_id` без изменений.
   - `khs-stereo` не переделывался, продолжает собираться со старыми `PluginFooter`/`OledHeader`.
+- Фаза 5 (стандарт Ghost Precision, `design/oled-concepts/01-ghost-precision.slint`):
+  - `crates/ui-oled`: `theme.slint` переписан на токены 01 (`bg/outline/outline-hi/text/muted/faint/ghost/dial/dial-hi/accent/svc-*/r-lg/r-md/r-sm/sans/mono`);
+    компоненты `OledEncoder` (вертикальный драг, Shift-fine, двойной клик — сброс), `OledSlider`, `OledToggle`,
+    `OledButton`, `OledPanel`, `OledSegmented` (единый трек + белая пилюля), `OledLed`, `OledMeter`, `OledEq`/`OledEqDot`,
+    `OledTopBar` (статус LED + `ACTIVE`/`BYPASSED`), `OledSettingsOverlay` (слайдер `UI SCALE`). Экспортированы из `@oled`.
+  - Все три плагина переведены на Ghost Precision: `Bitcrush.T` 656×246, `Distortion.T` 720×298, `kHs Stereo` 520×244;
+    Bypass затемняет контент (0.35, 200 ms), метаданные/FORK — только в оверлее настроек.
+  - Масштаб UI 75/100/125 %: `LxSlintEditor::new_with_zoom` + `UiZoom` + `apply_ui_zoom` + host `request_resize`,
+    `p-scale-step` синхронизируется между Slint и Rust.
+  - Обновлены `AGENTS.md`/`CLAUDE.md`, `.opencode/skills/{slint,studio-bundle-plugin}/SKILL.md`,
+    `specs/studio-bundle/{spec,plan,tasks}.md`.
 - Проверки:
   - `cargo test --workspace`: 37 тестов, 0 failed.
-  - `cargo build --profile release-plugin -p bundle-entry`: `dist/StudioBundle.clap` (22 112 768 байт),
+  - `slint-viewer` 1.19.1: скриншоты всех трёх плагинов (обычный вид, settings-оверлей, bypass) проверены
+    визуально (`%TEMP%\opencode\oled-previews`).
+  - `cargo build --profile release-plugin -p bundle-entry`: `dist/StudioBundle.clap` (22 618 624 байт),
     3 плагина: `com.bxtrxyxl.studio.{khs-stereo,khs-bitcrush,khs-distortion}`.
   - `clap-validator validate dist/StudioBundle.clap`: 118 тестов, 90 passed, 28 skipped, 0 failed.
   - `slint-viewer` 1.19.1 (установлен в `~/.cargo/bin`): скриншоты main и settings-оверлея обоих плагинов
@@ -42,8 +55,8 @@
 ## В работе / следующие шаги
 - GitHub-репозиторий: https://github.com/bxtrxyxl/TitaniumDSP (public), remote `origin`.
   Ветка `feat/bxtrxyxl/initial-bundle` запушена, PR #1 открыт (base `main`).
-- Пользователю показан компактный стиль `Bitcrush.T`/`Distortion.T`; после одобрения перенести его
-  и settings-оверлей на `khs-stereo` и остальные новые плагины.
+- Пользователю показан стандарт Ghost Precision (все три плагина + оверлей настроек с `UI SCALE`); при принятии
+  продолжать новые плагины в этом стиле.
 - Проверить загрузку `StudioBundle.clap` и UI в FL Studio 2025 (GUI; пользователь выбрал режим «фон, без управления»).
 - Следующая волна kHs: Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor.
 

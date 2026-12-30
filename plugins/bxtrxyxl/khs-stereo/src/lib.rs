@@ -171,11 +171,18 @@ impl PluginLogic for KhStereo {
     }
 
     #[cfg(feature = "backend-wgpu")]
-    fn editor(_params: std::sync::Arc<Self::Params>) -> Option<Box<dyn Editor>> {
+    fn editor(params: std::sync::Arc<Self::Params>) -> Option<Box<dyn Editor>> {
+        use aura_editor::typed::LxSlintEditor;
+        use aura_editor::ui_zoom::{UiZoom, apply_ui_zoom};
+
+        let zoom = UiZoom::new(520, 244);
+        let build_zoom = zoom.clone();
+        let sync_zoom = zoom.clone();
         Some(
-            aura_editor::AuraSlintEditor::new(
-                (520, 300),
-                |ctx| {
+            LxSlintEditor::new_with_zoom(
+                params,
+                zoom,
+                move |ctx| {
                     let ui = AppWindow::new().expect("slint component");
                     let p = ctx.params.clone();
                     ui.on_width_changed(move |v| p.set_plain(P::Width.id(), f64::from(v)));
@@ -185,12 +192,26 @@ impl PluginLogic for KhStereo {
                     ui.on_mid_changed(move |v| p.set_plain(P::Mid.id(), f64::from(v)));
                     let p = ctx.params.clone();
                     ui.on_bypass_changed(move |v| p.set_plain(P::Bypass.id(), if v { 1.0 } else { 0.0 }));
+                    let zoom = build_zoom.clone();
+                    let ctx_scale = ctx.clone();
+                    ui.on_scale_changed(move |percent| {
+                        let percent = u32::try_from(percent).unwrap_or(100);
+                        apply_ui_zoom(&zoom, |w, h| ctx_scale.request_resize(w, h), percent);
+                    });
                     ui
                 },
-                |ui, ctx| {
+                move |ui, ctx| {
                     let bypass = ctx.params.get_plain(P::Bypass.id()).unwrap_or(0.0) > 0.5;
                     if ui.get_p_bypass() != bypass {
                         ui.set_p_bypass(bypass);
+                    }
+                    let scale_step = match sync_zoom.percent() {
+                        75 => 0.0,
+                        125 => 2.0,
+                        _ => 1.0,
+                    };
+                    if (ui.get_p_scale_step() - scale_step).abs() > 0.001 {
+                        ui.set_p_scale_step(scale_step);
                     }
                     #[allow(clippy::cast_possible_truncation)]
                     let w = ctx.params.get_plain(P::Width.id()).unwrap_or(100.0) as f32;

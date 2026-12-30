@@ -3,7 +3,7 @@
 ## Фаза 2 — инфраструктура
 - [x] Git-репозиторий и Cargo Workspace
 - [x] `crates/dsp-core`: оверсэмплер, DC-blocker, шейперы, M/S, тесты
-- [x] `crates/ui-oled`: тема и компоненты Material OLED + build helper
+- [x] `crates/ui-oled`: тема Ghost Precision и компоненты `@oled` + build helper
 - [x] `crates/bundle-entry`: единая мультиплагиновая CLAP-фабрика
 - [x] `tools/bundle-sync`: атомарное обновление из GitHub Releases
 - [x] `tools/analyzer`: стенд замеров VST3-референсов
@@ -19,7 +19,11 @@
 - [x] Компактный UI-редизайн `Bitcrush.T` / `Distortion.T`: шапка с Bypass и настройками, метаданные
       (автор/версия/FORK) только в оверлее настроек, уплотнённые `@oled`-виджеты
 - [x] Сборка `StudioBundle.clap`, `cargo test --workspace`, `clap-validator`
-- [ ] Перенести компактный стиль и настройки-оверлей на `khs-stereo` и новые плагины (после оценки стиля)
+- [x] Стандарт Ghost Precision (`design/oled-concepts/01-ghost-precision.slint`): токены и компоненты `@oled`
+      (`OledEncoder`, `OledSlider`, `OledToggle`, `OledSegmented`, `OledLed`, `OledMeter`, `OledEq`, `OledTopBar`,
+      `OledSettingsOverlay`), перевод всех трёх плагинов, оверлей настроек со слайдером масштаба `UI SCALE`
+      (75/100/125 % через `LxSlintEditor` + `UiZoom`), правки AGENTS/CLAUDE, скиллов и спецификаций
+- [x] Сборка `StudioBundle.clap`, `cargo test --workspace`, `clap-validator`
 
 ## Следующие волны
 - [ ] kHs Shaper, Phaser, Chorus, Flanger, Ensemble, Limiter, Compressor

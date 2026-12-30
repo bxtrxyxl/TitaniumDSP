@@ -1,34 +1,38 @@
-// Material OLED True Black tokens for StudioBundle (@oled).
-// Pure black canvas, near-black surfaces, 1px hairline outlines, thin vector controls.
-// `accent` is switchable by the host app (default pure white); service colors are used
-// only where they carry meaning (EQ band dots, badges, curves).
+// Ghost Precision OLED tokens for StudioBundle (@oled).
+// Pure black canvas, white 16% hairline outlines, dark-gray rotary bodies only.
+// Service colors are restrained: meter zones, EQ band dots/readouts, ACTIVE/BYPASSED status.
 
 export global OledTheme {
-    // --- surfaces ---
+    // --- surfaces / strokes ---
     in-out property <color> bg: #000000;
-    in-out property <color> surface: #0a0a0a;
-    in-out property <color> surface-2: #0e0e0e;
-    in-out property <color> outline: #1e1e1e;
-    in-out property <color> outline-active: #333333;
+    in-out property <color> outline: rgba(255, 255, 255, 0.16);
+    in-out property <color> outline-hi: rgba(255, 255, 255, 0.36);
 
     // --- type ---
-    in-out property <color> text: #ededed;
-    in-out property <color> text-muted: #737373;
+    in-out property <color> text: #f2f2f2;
+    in-out property <color> muted: rgba(255, 255, 255, 0.52);
+    in-out property <color> faint: rgba(255, 255, 255, 0.24);
+    in-out property <color> ghost: rgba(255, 255, 255, 0.06);
 
-    // --- accent (user-selectable; default monochrome) ---
+    // --- rotary bodies (the only gray surfaces in the system) ---
+    in-out property <color> dial: #141414;
+    in-out property <color> dial-hi: #2e2e2e;
+
+    // --- white accent (default monochrome) ---
     in-out property <color> accent: #ffffff;
-    in-out property <color> accent-contrast: #000000;
 
     // --- service colors (meaningful data only) ---
-    out property <color> accent-cyan: #22d3ee;
-    out property <color> accent-indigo: #818cf8;
-    out property <color> accent-amber: #fbbf24;
-    out property <color> accent-rose: #fb7185;
-    out property <color> accent-emerald: #34d399;
+    out property <color> svc-red: #ff2d2d;
+    out property <color> svc-amber: #ffb300;
+    out property <color> svc-lime: #aaff00;
+    out property <color> svc-cyan: #00e5ff;
+    out property <color> svc-violet: #b16bff;
+    out property <color> svc-pink: #ff3ea5;
 
     // --- shape ---
-    out property <length> radius-sm: 6px;
-    out property <length> radius-md: 8px;
+    out property <length> r-lg: 14px;
+    out property <length> r-md: 10px;
+    out property <length> r-sm: 7px;
 
     // --- type scale ---
     out property <length> font-title: 14px;
@@ -36,6 +40,6 @@ export global OledTheme {
     out property <length> font-value: 11px;
     out property <length> font-mono: 11px;
 
-    out property <string> font-sans: "Noto Sans";
-    out property <string> font-mono-family: "JetBrains Mono";
+    out property <string> sans: "Noto Sans";
+    out property <string> mono: "JetBrains Mono";
 }

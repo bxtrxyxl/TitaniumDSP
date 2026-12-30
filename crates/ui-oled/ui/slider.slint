@@ -1,18 +1,22 @@
-// Minimal horizontal slider: label/value row, 2px hairline track, 6px thumb.
+// Ghost Precision horizontal slider: label/value row, 2px hairline track, 8px thumb.
+// Shift+drag is fine; double-click resets to default; optional discrete `steps`.
 
 import { OledTheme } from "theme.slint";
 
 export component OledSlider inherits Rectangle {
     in-out property <float> value: 0.0;
     in property <float> minimum: 0.0;
-    in property <float> maximum: 1.0;
+    in property <float> maximum: 100.0;
+    in property <float> default-value: 0.0;
     in property <string> label: "";
     in property <string> value-text: "";
-    in property <color> accent: OledTheme.accent;
+    in property <int> steps: 0;
+    in property <float> fine-factor: 0.2;
+    in property <color> accent: OledTheme.text;
 
     callback changed(float);
 
-    height: 32px;
+    height: 34px;
     background: transparent;
 
     property <float> range: max(0.000001, root.maximum - root.minimum);
@@ -22,24 +26,24 @@ export component OledSlider inherits Rectangle {
         x: 0px;
         y: 0px;
         height: 14px;
-        width: parent.width - 64px;
+        width: parent.width - 72px;
         text: root.label;
-        font-family: OledTheme.font-sans;
-        font-size: OledTheme.font-label;
-        color: OledTheme.text-muted;
-        letter-spacing: 0.7px;
+        font-family: OledTheme.sans;
+        font-size: 10px;
+        color: OledTheme.muted;
+        letter-spacing: 0.8px;
         vertical-alignment: center;
         overflow: elide;
     }
 
     Text {
-        x: parent.width - 64px;
+        x: parent.width - 72px;
         y: 0px;
         height: 14px;
-        width: 64px;
+        width: 72px;
         text: root.value-text;
-        font-family: OledTheme.font-mono-family;
-        font-size: OledTheme.font-mono;
+        font-family: OledTheme.mono;
+        font-size: 11px;
         color: OledTheme.text;
         horizontal-alignment: right;
         vertical-alignment: center;
@@ -49,55 +53,77 @@ export component OledSlider inherits Rectangle {
     // Track.
     Rectangle {
         x: 0px;
-        y: 21px;
+        y: 22px;
         width: parent.width;
         height: 2px;
         border-radius: 1px;
-        background: touch.has-hover ? OledTheme.outline-active : OledTheme.outline;
+        background: touch.has-hover ? OledTheme.outline-hi : OledTheme.outline;
     }
 
     // Fill.
     Rectangle {
         x: 0px;
-        y: 21px;
+        y: 22px;
         width: root.norm * parent.width;
         height: 2px;
         border-radius: 1px;
         background: root.accent;
+        animate width { duration: 170ms; easing: cubic-bezier(0.25, 0.8, 0.35, 1); }
     }
 
     // Thumb.
     Rectangle {
-        x: clamp(root.norm * parent.width - 3px, 0px, max(0px, parent.width - 6px));
+        x: clamp(root.norm * parent.width - 4px, 0px, max(0px, parent.width - 8px));
         y: 19px;
-        width: 6px;
-        height: 6px;
-        border-radius: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 4px;
         background: root.accent;
+        animate x { duration: 170ms; easing: cubic-bezier(0.25, 0.8, 0.35, 1); }
     }
 
     touch := TouchArea {
         x: 0px;
         y: 14px;
         width: parent.width;
-        height: 18px;
+        height: 20px;
         mouse-cursor: pointer;
+        property <length> last-x: 0px;
+        property <bool> fine: false;
 
-        function update(mx: length) {
-            let n = clamp(mx / max(1px, touch.width), 0.0, 1.0);
-            root.value = root.minimum + n * root.range;
+        function snap(n: float) -> float {
+            if root.steps > 1 {
+                let denom = (root.steps - 1) * 1.0;
+                return round(clamp(n, 0.0, 1.0) * denom) / denom;
+            }
+            return clamp(n, 0.0, 1.0);
+        }
+
+        function set-norm(n: float) {
+            root.value = root.minimum + snap(n) * root.range;
             root.changed(root.value);
         }
 
         pointer-event(ev) => {
+            fine = ev.modifiers.shift;
             if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
-                update(touch.mouse-x);
+                set-norm(touch.mouse-x / max(1px, touch.width));
+                touch.last-x = touch.mouse-x;
+            } else if ev.kind == PointerEventKind.move && touch.pressed {
+                if fine {
+                    let dx = touch.mouse-x - touch.last-x;
+                    let n = (root.value - root.minimum) / root.range + dx / max(1px, touch.width) * root.fine-factor;
+                    set-norm(n);
+                } else {
+                    set-norm(touch.mouse-x / max(1px, touch.width));
+                }
+                touch.last-x = touch.mouse-x;
             }
         }
-        moved => {
-            if touch.pressed {
-                update(touch.mouse-x);
-            }
+
+        double-clicked => {
+            root.value = root.default-value;
+            root.changed(root.value);
         }
     }
 }

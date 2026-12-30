@@ -1,4 +1,5 @@
-// Small OLED primitives: value readout, badge, meter, header, plugin footer.
+// Small Ghost Precision primitives: value readout, badge, LED, zoned meter,
+// legacy header, and plugin metadata footer (used inside the settings overlay).
 
 import { OledTheme } from "theme.slint";
 
@@ -16,9 +17,9 @@ export component OledValue inherits Rectangle {
         height: parent.height;
         width: parent.width * 0.55;
         text: root.label;
-        font-family: OledTheme.font-sans;
-        font-size: OledTheme.font-label;
-        color: OledTheme.text-muted;
+        font-family: OledTheme.sans;
+        font-size: 10px;
+        color: OledTheme.muted;
         letter-spacing: 0.6px;
         vertical-alignment: center;
         overflow: elide;
@@ -30,8 +31,8 @@ export component OledValue inherits Rectangle {
         height: parent.height;
         width: parent.width * 0.55;
         text: root.value;
-        font-family: OledTheme.font-mono-family;
-        font-size: OledTheme.font-mono;
+        font-family: OledTheme.mono;
+        font-size: 11px;
         color: root.value-color;
         horizontal-alignment: right;
         vertical-alignment: center;
@@ -41,42 +42,112 @@ export component OledValue inherits Rectangle {
 
 export component OledBadge inherits Rectangle {
     in property <string> text: "";
-    in property <color> tint: OledTheme.text-muted;
+    in property <color> tint: OledTheme.muted;
 
-    height: 15px;
+    height: 20px;
+    width: badge-txt.preferred-width + 14px;
     background: transparent;
-    border-radius: 4px;
+    border-radius: 10px;
     border-width: 1px;
-    border-color: root.tint;
+    border-color: OledTheme.outline;
 
-    Text {
+    badge-txt := Text {
+        x: 0px;
+        y: 0px;
         width: parent.width;
         height: parent.height;
         text: root.text;
-        font-family: OledTheme.font-mono-family;
+        font-family: OledTheme.mono;
         font-size: 9px;
-        font-weight: 600;
         color: root.tint;
         horizontal-alignment: center;
         vertical-alignment: center;
     }
 }
 
+export component OledLed inherits Rectangle {
+    in property <color> tone: OledTheme.svc-lime;
+    in property <bool> on: true;
+
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: root.on ? root.tone : OledTheme.outline;
+    animate background { duration: 160ms; easing: ease-out; }
+}
+
+// Stereo level meter with meaningful zone colors: lime -> amber -> red.
 export component OledMeter inherits Rectangle {
-    in-out property <float> value: 0.0;
-    in property <color> accent: OledTheme.accent;
+    in property <float> left: 0.5;
+    in property <float> right: 0.5;
 
-    height: 4px;
-    background: OledTheme.outline;
-    border-radius: 2px;
+    height: 28px;
+    background: transparent;
+    property <length> track-w: max(1px, root.width - 18px);
 
-    Rectangle {
+    Text {
         x: 0px;
         y: 0px;
-        height: parent.height;
-        width: clamp(root.value, 0.0, 1.0) * parent.width;
-        border-radius: 2px;
-        background: root.accent;
+        width: 12px;
+        height: 8px;
+        text: "L";
+        font-family: OledTheme.mono;
+        font-size: 9px;
+        color: OledTheme.muted;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        x: 18px;
+        y: 3px;
+        width: root.track-w;
+        height: 3px;
+        border-radius: 1.5px;
+        background: rgba(255, 255, 255, 0.10);
+    }
+    Rectangle {
+        x: 18px;
+        y: 3px;
+        height: 3px;
+        border-radius: 1.5px;
+        clip: true;
+        width: clamp(root.left, 0.0, 1.0) * root.track-w;
+        Rectangle {
+            width: root.track-w;
+            height: 3px;
+            background: @linear-gradient(90deg, OledTheme.svc-lime 0%, OledTheme.svc-lime 58%, OledTheme.svc-amber 58%, OledTheme.svc-amber 82%, OledTheme.svc-red 82%, OledTheme.svc-red 100%);
+        }
+    }
+    Text {
+        x: 0px;
+        y: 12px;
+        width: 12px;
+        height: 8px;
+        text: "R";
+        font-family: OledTheme.mono;
+        font-size: 9px;
+        color: OledTheme.muted;
+        vertical-alignment: center;
+    }
+    Rectangle {
+        x: 18px;
+        y: 15px;
+        width: root.track-w;
+        height: 3px;
+        border-radius: 1.5px;
+        background: rgba(255, 255, 255, 0.10);
+    }
+    Rectangle {
+        x: 18px;
+        y: 15px;
+        height: 3px;
+        border-radius: 1.5px;
+        clip: true;
+        width: clamp(root.right, 0.0, 1.0) * root.track-w;
+        Rectangle {
+            width: root.track-w;
+            height: 3px;
+            background: @linear-gradient(90deg, OledTheme.svc-lime 0%, OledTheme.svc-lime 58%, OledTheme.svc-amber 58%, OledTheme.svc-amber 82%, OledTheme.svc-red 82%, OledTheme.svc-red 100%);
+        }
     }
 }
 
@@ -84,7 +155,7 @@ export component OledHeader inherits Rectangle {
     in property <string> title: "";
     in property <string> subtitle: "";
 
-    height: 32px;
+    height: 36px;
     background: transparent;
 
     Text {
@@ -93,9 +164,10 @@ export component OledHeader inherits Rectangle {
         height: 18px;
         width: parent.width;
         text: root.title;
-        font-family: OledTheme.font-sans;
-        font-size: OledTheme.font-title;
-        font-weight: 600;
+        font-family: OledTheme.sans;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
         color: OledTheme.text;
         vertical-alignment: center;
         overflow: elide;
@@ -104,19 +176,18 @@ export component OledHeader inherits Rectangle {
     Text {
         x: 0px;
         y: 18px;
-        height: 14px;
+        height: 16px;
         width: parent.width;
         text: root.subtitle;
-        font-family: OledTheme.font-sans;
-        font-size: OledTheme.font-label;
-        color: OledTheme.text-muted;
+        font-family: OledTheme.mono;
+        font-size: 10px;
+        color: OledTheme.muted;
         vertical-alignment: center;
         overflow: elide;
     }
 }
 
 // Compact metadata strip: author, version, optional FORK badge with origin.
-// Shown inside the settings overlay (legacy editors may still place it below the panel).
 export component PluginFooter inherits Rectangle {
     in property <string> author: "bxtrxyxl";
     in property <string> version: "0.1.0";
@@ -141,40 +212,42 @@ export component PluginFooter inherits Rectangle {
         width: parent.width;
         height: parent.height - 1px;
         spacing: 6px;
-        alignment: start;
+        padding: 0px;
 
         Text {
             text: "by " + root.author;
-            font-family: OledTheme.font-mono-family;
+            font-family: OledTheme.mono;
             font-size: 10px;
-            color: OledTheme.text-muted;
+            color: OledTheme.muted;
             vertical-alignment: center;
             horizontal-alignment: left;
         }
 
         if root.forked : OledBadge {
             text: "FORK";
-            tint: OledTheme.accent-cyan;
-            width: 36px;
+            height: 16px;
+            width: 34px;
         }
 
         if root.forked && root.fork-origin != "" : Text {
             text: root.fork-origin;
-            font-family: OledTheme.font-mono-family;
+            font-family: OledTheme.mono;
             font-size: 9px;
-            color: OledTheme.text-muted;
+            color: OledTheme.muted;
             vertical-alignment: center;
             horizontal-alignment: left;
             overflow: elide;
+            horizontal-stretch: 1;
         }
-
-        Rectangle { horizontal-stretch: 1; }
+        if !(root.forked && root.fork-origin != "") : Rectangle {
+            horizontal-stretch: 1;
+        }
 
         Text {
             text: "v" + root.version;
-            font-family: OledTheme.font-mono-family;
+            font-family: OledTheme.mono;
             font-size: 10px;
-            color: OledTheme.text-muted;
+            color: OledTheme.muted;
             vertical-alignment: center;
             horizontal-alignment: right;
         }
