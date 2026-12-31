@@ -33,7 +33,7 @@
 - [x] Phaser.T (kHs Phaser) — замеры (static/lfo/behavior), DSP (1–7 каскадных RBJ allpass, треугольный LFO в лог-частоте 0.027608·depth, spread 1.8°·spread, mix (1−m/2)x+(m/2)AP), UI, тесты, clap-validator
 - [x] Chorus.T (kHs Chorus) — замеры (params/static/lfo/behavior), DSP (2/3-тапный модулируемый delay, Catmull-Rom 4 тапа, `d = base + 1 + A(1+sin θ)`, LFO `2π·rate·n/SR` в f64, taps 3: голоса 0/0.5/1.0·delay с ±120°, dry `1−m`, g `0.6m`, spread только гейны; taps 2: dry `1−m/2`, g `0.5m`, ψ_R = π·s), UI, тесты, clap-validator
 - [x] Flanger.T (kHs Flanger) — замеры (params/static/lfo/behavior), DSP (33-тапное дробное ядро над Hann-sinc таблицей, LFO `d = D + A(1+sin(phase − 16w + ψ))`, ψ = ±(π/2)·s, равномощностный mix, кольцевой feedback `g = fb/100`; scroll: пара Гильберта Olli Niemitalo, поворот `α = (offset ∓ 90°·s)/2`, wet `β = −α − 8.657°`, motion ±0.5·motion Гц; latency 32), UI (620×428, SCROLL Off/On + 8 энкодеров), тесты, clap-validator
-- [ ] Ensemble.T (kHs Ensemble)
+- [x] Ensemble.T (kHs Ensemble) — замеры (params/static/lfo/behavior), DSP (2..16 голосов, модулируемая задержка ±15 мс: Sine/Symmetric/Random, rate квадратично по detune, pan `g = √2·cos/sin(π/4(1−s·p_v))`, wet `(1/√V)Σ`, 16-tap Blackman-Harris sinc R=8, latency 730), UI (620×286, SCALE 75/100/125 %), 9 тестов, clap-validator
 - [ ] TapeStop.T (kHs Tape Stop)
 - [ ] Air.T (Fresh Air)
 - [ ] MicroShift.T (по документации, референс не установлен)

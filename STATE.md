@@ -143,6 +143,21 @@
   latency 32 vs 16. UI Ghost Precision 620×428 (SCROLL Off/On, 8 энкодеров в 2 ряда) с UI
   SCALE 75/100/125 %. `cargo test --workspace`, release-plugin сборка и `clap-validator`
   (264 passed, 0 failed, 76 skipped) пройдены.
+- `Ensemble.T` (`plugins/bxtrxyxl/khs-ensemble`): 2..16 голосов модулируемой задержки (kHs Ensemble).
+  Замеры: `tools/analyzer/references/khs-ensemble/` (params/static/lfo/behavior; генератор
+  `tools/analyzer/ensemble_refs.py`). Модель: `d_v(t)` ±15 мс (Sine 15·sin, Symmetric
+  `±13.5·Q_sym/M`, Random `15·Q_rnd/M`, Q — 4-компонентные суммы синусов; rate
+  `Sine 0.0406+0.7794u²`, `Sym 0.08+1.10u²`, `Random 0.12+0.45u²` Гц, `u = detune/100`),
+  фазы/сдвиги голосов привязаны к cold-таблицам; pan `g_L = √2·cos(π/4(1−s·p_v))`,
+  `g_R = √2·sin(...)`, таблица `+--+-+-+-+-+-+-+`, при нечётном V голос 1 в центре;
+  `wet = (1/√V)·Σ g·tap`, 16-tap Blackman-Harris windowed sinc R=8 (таблица 1025 строк),
+  `y = (1−m)·x_delayed + m·wet`, latency `round(15 ms·SR)+10` (730 @48k, ref 722), bypass —
+  точный задержанный вход, в тишине смуверы/фаза идут. Подгонка: cold-пики ±2 сэмпла,
+  |амплитуда| ±0.05, spread-строки ±0.05, LFO p2p/rms Sine≥50 ±12 %, Sym/Rnd ±20 %,
+  RMS-отношения ±0.08. 9 unit-тестов. UI Ghost Precision 620×286 с UI SCALE 75/100/125 %.
+  `cargo test --workspace`, release-plugin сборка и `clap-validator` (293 passed, 0 failed,
+  84 skipped) пройдены. Приближения: форма ядра референса (полярность пика, длинный хвост),
+  точные траектории Random/Symmetric, cold-start.
 
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый

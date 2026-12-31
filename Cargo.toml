@@ -13,6 +13,7 @@ members = [
     "plugins/bxtrxyxl/khs-phaser",
     "plugins/bxtrxyxl/khs-chorus",
     "plugins/bxtrxyxl/khs-flanger",
+    "plugins/bxtrxyxl/khs-ensemble",
     "tools/bundle-sync",
 ]
 

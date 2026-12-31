@@ -1,0 +1,24 @@
+{
+ "plugin": "kHs Ensemble.vst3",
+ "sample_rate": 48000,
+ "channel_isolation": {
+  "left_only": {
+   "l_rms": 0.07656,
+   "r_max": 0.0
+  },
+  "right_only": {
+   "r_rms": 0.07677,
+   "l_max": 0.0
+  }
+ },
+ "idle_right_impulse": {
+  "l_max": 0.0,
+  "r_max": 0.0
+ },
+ "rms_ratio": {
+  "spread0_l": 0.9596,
+  "spread100_l": 1.0003,
+  "spread100_r": 0.0
+ },
+ "voice_count_note": "wet = (1/sqrt(V)) * sum_v g_v * t_v; at spread=0 both channels receive sum_v t_v / sqrt(V), energy normalised by 1/V."
+}

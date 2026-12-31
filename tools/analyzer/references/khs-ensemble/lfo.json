@@ -1,0 +1,226 @@
+{
+ "plugin": "kHs Ensemble.vst3",
+ "sample_rate": 48000,
+ "note": "Modulation measured by quadrature demodulation of a 1 kHz sine, V=2, spread=100, mix=100, channel 0 (voice 0), 8 s render after a 0.2 s skip. p2p/rms in ms of delay deviation (linear trend removed); peaks_hz = top three spectral peaks of the delay trajectory (relative amplitude peaks_rel). Sine is a clean sinusoid; Symmetric and Random are irregular multi-component trajectories.",
+ "rows": [
+  {
+   "motion": "Sine",
+   "detune": 0.0,
+   "peaks_hz": [
+    0.0687,
+    0.1602,
+    0.2518
+   ],
+   "peaks_rel": [
+    0.98,
+    0.79,
+    0.34
+   ],
+   "p2p_samples": 261.4,
+   "p2p_ms": 5.44,
+   "rms_ms": 1.36,
+   "rms_ratio": 1.0
+  },
+  {
+   "motion": "Sine",
+   "detune": 50.0,
+   "peaks_hz": [
+    0.2289,
+    0.1373,
+    0.3204
+   ],
+   "peaks_rel": [
+    1.0,
+    0.77,
+    0.71
+   ],
+   "p2p_samples": 1542.8,
+   "p2p_ms": 32.14,
+   "rms_ms": 10.09,
+   "rms_ratio": 0.9995
+  },
+  {
+   "motion": "Sine",
+   "detune": 75.0,
+   "peaks_hz": [
+    0.4807,
+    0.3891,
+    0.5722
+   ],
+   "peaks_rel": [
+    1.0,
+    0.72,
+    0.7
+   ],
+   "p2p_samples": 1545.9,
+   "p2p_ms": 32.21,
+   "rms_ms": 10.45,
+   "rms_ratio": 0.9999
+  },
+  {
+   "motion": "Sine",
+   "detune": 100.0,
+   "peaks_hz": [
+    0.824,
+    0.7324,
+    0.9155
+   ],
+   "peaks_rel": [
+    1.0,
+    0.73,
+    0.69
+   ],
+   "p2p_samples": 1474.2,
+   "p2p_ms": 30.71,
+   "rms_ms": 10.46,
+   "rms_ratio": 1.0
+  },
+  {
+   "motion": "Symmetric",
+   "detune": 0.0,
+   "peaks_hz": [
+    0.0687,
+    0.1602,
+    0.2518
+   ],
+   "peaks_rel": [
+    0.99,
+    0.81,
+    0.36
+   ],
+   "p2p_samples": 418.9,
+   "p2p_ms": 8.73,
+   "rms_ms": 2.66,
+   "rms_ratio": 1.0
+  },
+  {
+   "motion": "Symmetric",
+   "detune": 50.0,
+   "peaks_hz": [
+    0.1602,
+    0.2518,
+    0.0687
+   ],
+   "peaks_rel": [
+    1.0,
+    0.78,
+    0.62
+   ],
+   "p2p_samples": 728.2,
+   "p2p_ms": 15.17,
+   "rms_ms": 4.82,
+   "rms_ratio": 0.9999
+  },
+  {
+   "motion": "Symmetric",
+   "detune": 75.0,
+   "peaks_hz": [
+    0.3662,
+    0.0687,
+    0.2747
+   ],
+   "peaks_rel": [
+    1.0,
+    0.7,
+    0.64
+   ],
+   "p2p_samples": 1058.8,
+   "p2p_ms": 22.06,
+   "rms_ms": 5.59,
+   "rms_ratio": 0.9996
+  },
+  {
+   "motion": "Symmetric",
+   "detune": 100.0,
+   "peaks_hz": [
+    0.1602,
+    0.7095,
+    1.3733
+   ],
+   "peaks_rel": [
+    1.0,
+    0.81,
+    0.78
+   ],
+   "p2p_samples": 1132.4,
+   "p2p_ms": 23.59,
+   "rms_ms": 6.01,
+   "rms_ratio": 1.0
+  },
+  {
+   "motion": "Random",
+   "detune": 0.0,
+   "peaks_hz": [
+    0.0687,
+    0.1602,
+    0.2518
+   ],
+   "peaks_rel": [
+    1.0,
+    0.82,
+    0.36
+   ],
+   "p2p_samples": 502.1,
+   "p2p_ms": 10.46,
+   "rms_ms": 1.87,
+   "rms_ratio": 0.9994
+  },
+  {
+   "motion": "Random",
+   "detune": 50.0,
+   "peaks_hz": [
+    0.3891,
+    0.2975,
+    0.4807
+   ],
+   "peaks_rel": [
+    1.0,
+    0.82,
+    0.81
+   ],
+   "p2p_samples": 663.9,
+   "p2p_ms": 13.83,
+   "rms_ms": 3.55,
+   "rms_ratio": 1.0
+  },
+  {
+   "motion": "Random",
+   "detune": 75.0,
+   "peaks_hz": [
+    0.6866,
+    0.1831,
+    0.5951
+   ],
+   "peaks_rel": [
+    1.0,
+    0.99,
+    0.85
+   ],
+   "p2p_samples": 901.9,
+   "p2p_ms": 18.79,
+   "rms_ms": 4.73,
+   "rms_ratio": 1.0
+  },
+  {
+   "motion": "Random",
+   "detune": 100.0,
+   "peaks_hz": [
+    0.4807,
+    1.2817,
+    0.5722
+   ],
+   "peaks_rel": [
+    1.0,
+    0.87,
+    0.86
+   ],
+   "p2p_samples": 1043.3,
+   "p2p_ms": 21.74,
+   "rms_ms": 4.61,
+   "rms_ratio": 1.0
+  }
+ ],
+ "full_depth_envelope": {
+  "picture": "at detune=100 and Motion=Sine the reference sweeps the full [-15, +15] ms delay range at ~0.82 Hz; voice 0 and voice 1 are antiphase for V=2 (cold delays 19 and 1140 samples)."
+ }
+}
