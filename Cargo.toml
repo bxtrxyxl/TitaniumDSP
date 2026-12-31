@@ -16,6 +16,7 @@ members = [
     "plugins/bxtrxyxl/khs-ensemble",
     "plugins/bxtrxyxl/khs-tapestop",
     "plugins/bxtrxyxl/khs-air",
+    "plugins/bxtrxyxl/khs-microshift",
     "tools/bundle-sync",
 ]
 

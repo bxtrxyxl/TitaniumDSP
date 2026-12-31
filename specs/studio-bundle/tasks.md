@@ -36,7 +36,7 @@
 - [x] Ensemble.T (kHs Ensemble) — замеры (params/static/lfo/behavior), DSP (2..16 голосов, модулируемая задержка ±15 мс: Sine/Symmetric/Random, rate квадратично по detune, pan `g = √2·cos/sin(π/4(1−s·p_v))`, wet `(1/√V)Σ`, 16-tap Blackman-Harris sinc R=8, latency 730), UI (620×286, SCALE 75/100/125 %), 9 тестов, clap-validator
 - [x] TapeStop.T (kHs Tape Stop) — замеры (params/static/behavior), DSP (транспорт x∈[0,1], v=1−x^curve, лаг += x^curve, 16-tap sinc·hann R=8, HPF fc=7.3+63.5·x^curve, startup 230, crossfade 238, fade 254 `(1−u)^2.65`, реверс середины рампы, latency 7), UI (620×286, Pause/Play + START/STOP/CURVE, SCALE 75/100/125 %), 11 тестов, clap-validator
 - [x] Air.T (Fresh Air) — замеры (params/static/behavior: rank-1 ядро `k = G0·δ + a·E1`, 17-точечные таблицы G0/a, динамика mid peak / high RMS с T2(knob), stereo MAX-линковка, LS-ядра 8..192 кГц), DSP (2×64-tap FIR + детекторы, AURA exp(20), silence fast-path), UI (620×286, MID AIR/HIGH AIR/TRIM, SCALE 75/100/125 %), 15 тестов, clap-validator (451 tests run, 351 passed, 0 failed)
-- [ ] MicroShift.T (по документации, референс не установлен)
+- [x] MicroShift.T (по документации, референс Soundtoys MicroShift не установлен — см. NOTES.md): DSP (LR2 SVF кроссовер Focus 20 Гц..10 кГц, питч-движок dual-tap Catmull-Rom с Hann/sin^6 кроссфейдом, стили I/II/III, 4× oversampled tanh-сатурация, компенсация задержки LATENCY_OS 10, silence fast-path), UI (620×286, STYLE I/II/III segmented + DETUNE/DELAY/MIX/FOCUS, SCALE 75/100/125 %), 18 property-тестов (референсных JSON нет), clap-validator
 - [ ] Reverser.T (kHs Reverser)
 - [ ] PitchShift.T (kHs Pitch Shifter)
 - [ ] Convolver.T (kHs Convolver)

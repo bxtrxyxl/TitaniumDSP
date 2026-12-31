@@ -414,6 +414,7 @@ dependencies = [
  "khs-ensemble",
  "khs-flanger",
  "khs-limiter",
+ "khs-microshift",
  "khs-phaser",
  "khs-shaper",
  "khs-stereo",
@@ -2293,6 +2294,17 @@ dependencies = [
 
 [[package]]
 name = "khs-limiter"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-microshift"
 version = "0.1.0"
 dependencies = [
  "dsp-core",
