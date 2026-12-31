@@ -121,6 +121,28 @@
   (до ~2 сэмплов при depth 100) не воспроизводятся. UI Ghost Precision 620x286 (TAPS 2/3,
   5 энкодеров) с UI SCALE 75/100/125 %. `cargo test --workspace`, release-plugin сборка и
   `clap-validator` (235 passed, 0 failed, 68 skipped) пройдены.
+- `Flanger.T` (`plugins/bxtrxyxl/khs-flanger`): модулируемый дробный delay (kHs Flanger) с
+  опциональным Hilbert-режимом Scroll. Замеры: `tools/analyzer/references/khs-flanger/`
+  (params/static/lfo/behavior; генератор `tools/analyzer/flanger_refs.py`). Модель:
+  `D = delay·SR/1000 − 1`, 33-тапное ядро `h(m; f)` (куб. полином по f над Hann-sinc
+  32-точечной таблицей, `f < 0` — веса от |f|, смещения зеркалятся); LFO
+  `d = D + A(1 + sin(phase − 16w + ψ))`, `A = depth/2·SR/1000`, `ψ_L/R = ∓(π/2)·spread/100`;
+  mix `cos/sin(π/4·m)`; feedback `g = fb/100`, кольцо `x + g·wet_raw` (wet читается до
+  записи). Scroll: вход после задержки → пара Гильберта A/B (Olli Niemitalo, `y = c·x − x₂ +
+  c·y₂`, 4 секции, H1 = +z⁻¹), dry `cos(α+rot)·A + sin(α+rot)·B`, α = (offset ∓ 90°·s)/2,
+  wet по компонентным кольцам с `cos/sin(β−rot)`, β = −α − 8.657°, motion: rot += π·motion/SR
+  (dry +0.5·motion Гц, wet −0.5·motion Гц). Latency 32 (референс заявляет 16), bypass =
+  задержанный вход, в тишине смуверы/phase/rot идут, кольца и Hilbert обнуляются.
+  Смуверы: delay log(20), rate log(75), depth/offset/motion/feedback/spread/mix exp(20).
+  Тесты 12 passed: static rows (tol 2e-3), lfo cycles (72 строки, tol 1e-2), behavior
+  (bypass/silence/stereo/linearity), scroll rotation grid (12 точек), motion, feedback
+  (эхо 1..10, mag `g^(k−1)` ±0.02, угол k=1 −8.657° ±0.1°, дрейф референса −4.33°/pass
+  k≥2 — допуск 4.6·(k−1)+0.5°), Hilbert quadrature, silence split, smoothing, block split,
+  defaults. Приближения: дисперсия пары Гильберта, дрейф feedback −4.33°/pass, cold-start,
+  аномальные «пропавшие» эхо референса (delay 5–10 + depth 8–10), pre-ringing delay < 0.35 мс,
+  latency 32 vs 16. UI Ghost Precision 620×428 (SCROLL Off/On, 8 энкодеров в 2 ряда) с UI
+  SCALE 75/100/125 %. `cargo test --workspace`, release-plugin сборка и `clap-validator`
+  (264 passed, 0 failed, 76 skipped) пройдены.
 
 ## Открытые вопросы / известные приближения
 - `khs-distortion`: `spread` и `dynamics` на крайних значениях — приближения; `Quantize` — чистый

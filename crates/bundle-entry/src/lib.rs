@@ -27,6 +27,7 @@ static GETTERS: &[FactoryGetter] = &[
     khs_shaper::clap_factory,
     khs_phaser::clap_factory,
     khs_chorus::clap_factory,
+    khs_flanger::clap_factory,
 ];
 
 #[inline]

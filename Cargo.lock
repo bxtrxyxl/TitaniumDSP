@@ -410,6 +410,7 @@ dependencies = [
  "khs-chorus",
  "khs-compressor",
  "khs-distortion",
+ "khs-flanger",
  "khs-limiter",
  "khs-phaser",
  "khs-shaper",
@@ -2245,6 +2246,17 @@ dependencies = [
 
 [[package]]
 name = "khs-distortion"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-flanger"
 version = "0.1.0"
 dependencies = [
  "dsp-core",

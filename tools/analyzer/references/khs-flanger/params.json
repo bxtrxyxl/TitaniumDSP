@@ -1,0 +1,82 @@
+{
+ "plugin": "kHs Flanger.vst3",
+ "sample_rate": 48000,
+ "latency_samples": 16,
+ "parameters": {
+  "bypass": {
+   "default": false,
+   "type": "bool"
+  },
+  "delay": {
+   "default_ms": 1.0,
+   "min_ms": 0.1,
+   "max_ms": 10.0,
+   "raw_default": 0.5,
+   "raw_mapping": "ms = 0.1 * 100^raw (log)",
+   "valid_count": 540
+  },
+  "depth": {
+   "default_ms": 1.0,
+   "min_ms": 0.0,
+   "max_ms": 10.0,
+   "raw_default": 0.5195737481117249,
+   "raw_mapping": "ms = 10 * (101^raw - 1) / 100",
+   "valid_count": 541
+  },
+  "rate": {
+   "default_hz": 0.3,
+   "min_hz": 0.1,
+   "max_hz": 10.0,
+   "raw_default": 0.23856063187122345,
+   "raw_mapping": "hz = 0.1 * 100^raw (log)",
+   "valid_count": 540
+  },
+  "offset": {
+   "default_deg": 0.0,
+   "min_deg": -360.0,
+   "max_deg": 360.0,
+   "raw_default": 0.5,
+   "raw_mapping": "deg = 720*raw - 360",
+   "valid_count": 721
+  },
+  "motion": {
+   "default_hz": 0.5,
+   "min_hz": -10.0,
+   "max_hz": 10.0,
+   "raw_default": 0.6508544087409973,
+   "raw_mapping": "hz = 10*sign(x)*|x|^2.5, x = 2*raw - 1",
+   "valid_count": 796
+  },
+  "feedback": {
+   "default_pct": 0.0,
+   "min_pct": -98.0,
+   "max_pct": 98.0,
+   "raw_default": 0.5,
+   "raw_mapping": "pct = 98*sign(x)*sqrt(|x|), x = 2*raw - 1",
+   "valid_count": 187
+  },
+  "spread": {
+   "default_pct": 25.0,
+   "min_pct": 0.0,
+   "max_pct": 100.0,
+   "raw_default": 0.25,
+   "raw_mapping": "pct = 100*raw",
+   "valid_count": 191
+  },
+  "mix": {
+   "default_pct": 100.0,
+   "min_pct": 0.0,
+   "max_pct": 100.0,
+   "raw_default": 1.0,
+   "raw_mapping": "pct = 100*raw",
+   "valid_count": 191
+  },
+  "scroll": {
+   "default": false,
+   "type": "bool"
+  },
+  "midi": {
+   "ignored": true
+  }
+ }
+}
