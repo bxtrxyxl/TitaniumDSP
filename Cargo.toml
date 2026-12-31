@@ -15,6 +15,7 @@ members = [
     "plugins/bxtrxyxl/khs-flanger",
     "plugins/bxtrxyxl/khs-ensemble",
     "plugins/bxtrxyxl/khs-tapestop",
+    "plugins/bxtrxyxl/khs-air",
     "tools/bundle-sync",
 ]
 
