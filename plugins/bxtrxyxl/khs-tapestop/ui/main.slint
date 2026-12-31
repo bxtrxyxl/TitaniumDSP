@@ -1,0 +1,144 @@
+// TapeStop.T (kHs Tape Stop reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledSegmented, OledTopBar, OledSettingsOverlay } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 286px;
+    min-width: 620px;
+    min-height: 286px;
+    background: OledTheme.bg;
+    default-font-family: OledTheme.sans;
+    title: "TapeStop.T";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <int> p-play: 1;
+    in-out property <float> p-start: 200.0;
+    in-out property <float> p-stop: 200.0;
+    in-out property <float> p-curve: 1.0;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback play-changed(int);
+    callback start-changed(float);
+    callback stop-changed(float);
+    callback curve-changed(float);
+    callback scale-changed(int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        OledTopBar {
+            title: "TapeStop.T";
+            subtitle: "TAPE STOP";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "TRANSPORT";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "Pause = tape stop · drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    OledSegmented {
+                        height: 26px;
+                        items: ["Pause", "Play"];
+                        selected <=> root.p-play;
+                        changed(i) => { root.play-changed(i); }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "START TIME";
+                            minimum: 0.0;
+                            maximum: 2000.0;
+                            default-value: 200.0;
+                            value <=> root.p-start;
+                            value-text: round(root.p-start) + " ms";
+                            changed(v) => { root.start-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "STOP TIME";
+                            minimum: 0.0;
+                            maximum: 2000.0;
+                            default-value: 200.0;
+                            value <=> root.p-stop;
+                            value-text: round(root.p-stop) + " ms";
+                            changed(v) => { root.stop-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "CURVE";
+                            minimum: 0.25;
+                            maximum: 4.0;
+                            default-value: 1.0;
+                            value <=> root.p-curve;
+                            value-text: round(root.p-curve * 100.0) / 100.0 + " exp";
+                            changed(v) => { root.curve-changed(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "TapeStop.T";
+        description: "Tape-stop transport: Play/Pause with adjustable start and stop times and a speed curve. The read pointer ramps from full speed to a halt with a darkening, tape-like tail.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); };
+        closed => { root.settings-open = false; }
+    }
+}

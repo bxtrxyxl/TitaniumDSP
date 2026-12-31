@@ -1,0 +1,61 @@
+{
+ "plugin": "kHs Tape Stop.vst3",
+ "sample_rate": 48000,
+ "latency_samples": 7,
+ "parameters": {
+  "bypass": {
+   "default": false,
+   "type": "bool",
+   "note": "bypass outputs the delayed input"
+  },
+  "play": {
+   "default": "Play",
+   "values": [
+    "Pause",
+    "Play"
+   ],
+   "raw_mapping": "raw < 0.5 -> Pause, raw >= 0.5 -> Play"
+  },
+  "start_time": {
+   "default": 200.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "unit": "ms",
+   "raw_mapping": "ms = 2000*(exp(3.0461*raw)-1)/(exp(3.0461)-1)"
+  },
+  "stop_time": {
+   "default": 200.0,
+   "min": 0.0,
+   "max": 2000.0,
+   "unit": "ms",
+   "raw_mapping": "ms = 2000*(exp(3.0461*raw)-1)/(exp(3.0461)-1)"
+  },
+  "curve": {
+   "default": 1.0,
+   "min": 0.25,
+   "max": 4.0,
+   "unit": "none",
+   "raw_mapping": "curve = 0.25 + 3.75*raw"
+  },
+  "midi": {
+   "ignored": true
+  }
+ },
+ "raw_display_check": {
+  "start_time": {
+   "0.0": 0.0,
+   "0.25": 114.0,
+   "0.5": 358.0,
+   "0.75": 881.0,
+   "1.0": 2000.0
+  },
+  "curve": {
+   "0.0": 0.25,
+   "0.25": 1.1875,
+   "0.5": 2.125,
+   "0.75": 3.0625,
+   "1.0": 4.0
+  }
+ },
+ "note": "ranges/display values read from the VST3 parameter strings; time mapping is the closed-form fit of the five probed display points."
+}

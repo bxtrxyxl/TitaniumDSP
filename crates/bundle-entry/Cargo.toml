@@ -22,3 +22,4 @@ khs-phaser = { path = "../../plugins/bxtrxyxl/khs-phaser" }
 khs-chorus = { path = "../../plugins/bxtrxyxl/khs-chorus" }
 khs-flanger = { path = "../../plugins/bxtrxyxl/khs-flanger" }
 khs-ensemble = { path = "../../plugins/bxtrxyxl/khs-ensemble" }
+khs-tapestop = { path = "../../plugins/bxtrxyxl/khs-tapestop" }

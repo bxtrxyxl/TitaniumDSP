@@ -29,6 +29,7 @@ static GETTERS: &[FactoryGetter] = &[
     khs_chorus::clap_factory,
     khs_flanger::clap_factory,
     khs_ensemble::clap_factory,
+    khs_tapestop::clap_factory,
 ];
 
 #[inline]

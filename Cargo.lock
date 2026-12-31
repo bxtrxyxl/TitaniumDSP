@@ -416,6 +416,7 @@ dependencies = [
  "khs-phaser",
  "khs-shaper",
  "khs-stereo",
+ "khs-tapestop",
 ]
 
 [[package]]
@@ -2313,6 +2314,17 @@ dependencies = [
 
 [[package]]
 name = "khs-stereo"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-tapestop"
 version = "0.1.0"
 dependencies = [
  "dsp-core",
