@@ -1,0 +1,156 @@
+// MicroShift.T (Soundtoys MicroShift reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledSegmented, OledTopBar, OledSettingsOverlay } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 286px;
+    min-width: 620px;
+    min-height: 286px;
+    background: OledTheme.bg;
+    default-font-family: OledTheme.sans;
+    title: "MicroShift.T";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <int> p-style: 0;
+    in-out property <float> p-detune: 100.0;
+    in-out property <float> p-delay: 100.0;
+    in-out property <float> p-mix: 100.0;
+    in-out property <float> p-focus: 20.0;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback style-changed(float);
+    callback detune-changed(float);
+    callback delay-changed(float);
+    callback mix-changed(float);
+    callback focus-changed(float);
+    callback scale-changed(int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        OledTopBar {
+            title: "MicroShift.T";
+            subtitle: "MICRO PITCH WIDENER";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "STYLE";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "micro pitch-shift + delay · drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    OledSegmented {
+                        height: 26px;
+                        items: ["I", "II", "III"];
+                        selected <=> root.p-style;
+                        changed(i) => { root.style-changed(i * 1.0); }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "DETUNE";
+                            minimum: 0.0;
+                            maximum: 200.0;
+                            default-value: 100.0;
+                            value <=> root.p-detune;
+                            value-text: round(root.p-detune) + " %";
+                            changed(v) => { root.detune-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "DELAY";
+                            minimum: 0.0;
+                            maximum: 200.0;
+                            default-value: 100.0;
+                            value <=> root.p-delay;
+                            value-text: round(root.p-delay) + " %";
+                            changed(v) => { root.delay-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "MIX";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-mix;
+                            value-text: round(root.p-mix) + " %";
+                            changed(v) => { root.mix-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "FOCUS";
+                            minimum: 20.0;
+                            maximum: 10000.0;
+                            default-value: 20.0;
+                            value <=> root.p-focus;
+                            value-text: root.p-focus >= 999.5 ? (round(root.p-focus / 10) / 100) + " kHz" : round(root.p-focus) + " Hz";
+                            changed(v) => { root.focus-changed(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "MicroShift.T";
+        description: "Stereo micro pitch-shift and delay widener: three classic pitch-shift styles with Detune, Delay, Mix and a 2-band Focus crossover so the effect can stay off the low end.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); };
+        closed => { root.settings-open = false; }
+    }
+}

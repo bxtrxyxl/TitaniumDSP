@@ -1,4 +1,7 @@
-# khs-stereo — reverse-engineering notes
+# Stereo.T (khs-stereo) — reverse-engineering notes
+
+Display name: **Stereo.T** (renamed from `kHs Stereo`). CLAP/VST3 IDs stay
+`com.bxtrxyxl.studio.khs-stereo` for preset/patch compatibility.
 
 Reference: installed `kHs Stereo.vst3` (kiloHearts Essentials), measured black-box through
 `tools/analyzer` (pedalboard VST3 host, 48 kHz, 1 kHz sine probes). Docs checked:

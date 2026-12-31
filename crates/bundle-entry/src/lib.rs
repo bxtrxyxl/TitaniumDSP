@@ -21,7 +21,17 @@ type FactoryGetter = fn() -> *const c_void;
 static GETTERS: &[FactoryGetter] = &[
     khs_stereo::clap_factory,
     khs_bitcrush::clap_factory,
+    khs_compressor::clap_factory,
     khs_distortion::clap_factory,
+    khs_limiter::clap_factory,
+    khs_shaper::clap_factory,
+    khs_phaser::clap_factory,
+    khs_chorus::clap_factory,
+    khs_flanger::clap_factory,
+    khs_ensemble::clap_factory,
+    khs_tapestop::clap_factory,
+    khs_air::clap_factory,
+    khs_microshift::clap_factory,
 ];
 
 #[inline]

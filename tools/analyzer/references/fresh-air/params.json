@@ -1,0 +1,81 @@
+{
+ "plugin": "Fresh Air",
+ "vst3": "Slate Digital/Fresh Air.vst3",
+ "latency": 0,
+ "parameters": [
+  {
+   "id": "mid_air",
+   "name": "Mid Air",
+   "kind": "float",
+   "default_raw": 0.0
+  },
+  {
+   "id": "high_air",
+   "name": "High Air",
+   "kind": "float",
+   "default_raw": 0.0
+  },
+  {
+   "id": "bypass",
+   "name": "Bypass",
+   "kind": "bool",
+   "default_raw": 0.0
+  },
+  {
+   "id": "trim",
+   "name": "Trim",
+   "kind": "float",
+   "default_raw": 1.0
+  },
+  {
+   "id": "midi",
+   "name": "MIDI",
+   "kind": "int",
+   "default_raw": 0.0
+  }
+ ],
+ "trim": {
+  "table": [
+   {
+    "raw": 0.0,
+    "db": -11.9794
+   },
+   {
+    "raw": 0.125,
+    "db": -10.4794
+   },
+   {
+    "raw": 0.25,
+    "db": -8.9794
+   },
+   {
+    "raw": 0.5,
+    "db": -5.9794
+   },
+   {
+    "raw": 0.75,
+    "db": -2.9794
+   },
+   {
+    "raw": 0.875,
+    "db": -1.4794
+   },
+   {
+    "raw": 1.0,
+    "db": 0.0206
+   }
+  ],
+  "slope_db_per_raw": 12.0,
+  "intercept_db": -11.9794,
+  "formula": "db = slope * raw + intercept; abs gain = 10^(db/20)"
+ },
+ "bypass": {
+  "true_bypass_max_abs_diff": 0.0,
+  "true_bypass_with_trim_max_abs_diff": 0.0
+ },
+ "notes": {
+  "raw_display": "mid_air/high_air/trim raw 0..1 display as percentage; default trim raw=1.0 shows 0.0 dB",
+  "midi": "inert (no audio effect, no modulation)",
+  "sr_test_hint": "kernels measured at trim raw=1.0; relative trim = 10^(12*(raw-1)/20)"
+ }
+}

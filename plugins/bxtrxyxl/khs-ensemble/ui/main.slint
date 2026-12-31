@@ -1,0 +1,156 @@
+// Ensemble.T (kHs Ensemble reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledSegmented, OledTopBar, OledSettingsOverlay } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 286px;
+    min-width: 620px;
+    min-height: 286px;
+    background: OledTheme.bg;
+    default-font-family: OledTheme.sans;
+    title: "Ensemble.T";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <float> p-voices: 8.0;
+    in-out property <float> p-detune: 50.0;
+    in-out property <float> p-spread: 100.0;
+    in-out property <float> p-mix: 100.0;
+    in-out property <int> p-motion: 2;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback voices-changed(float);
+    callback detune-changed(float);
+    callback spread-changed(float);
+    callback mix-changed(float);
+    callback motion-changed(int);
+    callback scale-changed(int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        OledTopBar {
+            title: "Ensemble.T";
+            subtitle: "MULTI-VOICE ENSEMBLE";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "MOTION";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "modulated voices · drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    OledSegmented {
+                        height: 26px;
+                        items: ["Random", "Symmetric", "Sine"];
+                        selected <=> root.p-motion;
+                        changed(i) => { root.motion-changed(i); }
+                    }
+
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "VOICES";
+                            minimum: 2.0;
+                            maximum: 16.0;
+                            default-value: 8.0;
+                            value <=> root.p-voices;
+                            value-text: round(root.p-voices) + "";
+                            changed(v) => { root.voices-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "DETUNE";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 50.0;
+                            value <=> root.p-detune;
+                            value-text: round(root.p-detune) + " %";
+                            changed(v) => { root.detune-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "SPREAD";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-spread;
+                            value-text: round(root.p-spread) + " %";
+                            changed(v) => { root.spread-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "MIX";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-mix;
+                            value-text: round(root.p-mix) + " %";
+                            changed(v) => { root.mix-changed(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "Ensemble.T";
+        description: "Multi-voice modulated-delay ensemble: up to 16 detuned delay voices with panning spread, three motion characters and a dry/wet mix.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); };
+        closed => { root.settings-open = false; }
+    }
+}

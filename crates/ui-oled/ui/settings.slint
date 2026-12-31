@@ -1,0 +1,144 @@
+// Settings affordance: gear button + compact modal sheet.
+// Author, version, FORK badge and the persisted UI scale live here, never in the main chrome.
+
+import { OledTheme } from "theme.slint";
+import { PluginFooter } from "misc.slint";
+import { OledButton } from "button.slint";
+import { OledSlider } from "slider.slint";
+
+export component OledSettingsButton inherits Rectangle {
+    in property <bool> active: false;
+
+    callback clicked();
+
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    background: (touch.has-hover || root.active) ? OledTheme.dial : transparent;
+    border-width: 1px;
+    border-color: (touch.has-hover || root.active) ? OledTheme.outline-hi : OledTheme.outline;
+    animate background { duration: 130ms; easing: ease-out; }
+    animate border-color { duration: 130ms; easing: ease-out; }
+
+    Rectangle { x: 6px; y: 8px; width: 14px; height: 1px; background: OledTheme.text; }
+    Rectangle { x: 14px; y: 6px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.text; }
+    Rectangle { x: 6px; y: 13px; width: 14px; height: 1px; background: OledTheme.text; }
+    Rectangle { x: 8px; y: 11px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.text; }
+    Rectangle { x: 6px; y: 18px; width: 14px; height: 1px; background: OledTheme.text; }
+    Rectangle { x: 15px; y: 16px; width: 2px; height: 5px; border-radius: 1px; background: OledTheme.text; }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component OledSettingsOverlay inherits Rectangle {
+    in property <string> title: "";
+    in property <string> description: "";
+    in property <string> author: "bxtrxyxl";
+    in property <string> version: "0.1.0";
+    in property <bool> forked: false;
+    in property <string> fork-origin: "";
+    // 0 = 75 %, 1 = 100 %, 2 = 125 % (matches lx-aura-editor UiZoom steps).
+    in-out property <float> scale-step: 1.0;
+
+    callback closed();
+    callback scale-changed(int);
+
+    background: rgba(0, 0, 0, 0.80);
+
+    // Backdrop: swallow input behind the sheet and close on click.
+    TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => { root.closed(); }
+    }
+
+    Rectangle {
+        x: (parent.width - 340px) / 2;
+        y: (parent.height - 190px) / 2;
+        width: 340px;
+        height: 190px;
+        background: OledTheme.bg;
+        border-radius: OledTheme.r-lg;
+        border-width: 1px;
+        border-color: OledTheme.outline-hi;
+
+        // Block backdrop clicks on the sheet itself.
+        TouchArea {
+            width: 100%;
+            height: 100%;
+        }
+
+        VerticalLayout {
+            padding: 16px;
+            spacing: 8px;
+
+            HorizontalLayout {
+                height: 24px;
+                spacing: 8px;
+
+                Text {
+                    text: root.title;
+                    horizontal-stretch: 1;
+                    font-family: OledTheme.sans;
+                    font-size: 14px;
+                    font-weight: 700;
+                    letter-spacing: 1px;
+                    color: OledTheme.text;
+                    vertical-alignment: center;
+                    horizontal-alignment: left;
+                    overflow: elide;
+                }
+
+                OledButton {
+                    text: "Done";
+                    width: 52px;
+                    height: 22px;
+                    clicked => { root.closed(); }
+                }
+            }
+
+            Rectangle {
+                height: 1px;
+                background: OledTheme.outline;
+            }
+
+            Text {
+                height: 32px;
+                text: root.description;
+                font-family: OledTheme.sans;
+                font-size: 11px;
+                color: OledTheme.muted;
+                wrap: word-wrap;
+                vertical-alignment: top;
+                overflow: elide;
+            }
+
+            OledSlider {
+                label: "UI SCALE";
+                minimum: 0.0;
+                maximum: 2.0;
+                default-value: 1.0;
+                steps: 3;
+                value <=> root.scale-step;
+                value-text: root.scale-step < 0.5 ? "75 %" : (root.scale-step > 1.5 ? "125 %" : "100 %");
+                changed(v) => {
+                    root.scale-changed(v < 0.5 ? 75 : (v > 1.5 ? 125 : 100));
+                }
+            }
+
+            Rectangle { vertical-stretch: 1; }
+
+            PluginFooter {
+                author: root.author;
+                version: root.version;
+                forked: root.forked;
+                fork-origin: root.fork-origin;
+            }
+        }
+    }
+}

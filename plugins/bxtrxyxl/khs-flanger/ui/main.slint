@@ -1,0 +1,213 @@
+// Flanger.T (kHs Flanger reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledSegmented, OledTopBar, OledSettingsOverlay } from "@oled";
+import "NotoSans-Regular.ttf";
+import "NotoSans-Bold.ttf";
+import "JetBrainsMono-Regular.ttf";
+import "JetBrainsMono-Bold.ttf";
+
+export component AppWindow inherits Window {
+    preferred-width: 620px;
+    preferred-height: 428px;
+    min-width: 620px;
+    min-height: 428px;
+    background: OledTheme.bg;
+    default-font-family: OledTheme.sans;
+    title: "Flanger.T";
+
+    in-out property <bool> p-bypass: false;
+    in-out property <int> p-scroll: 0;
+    in-out property <float> p-delay: 1.0;
+    in-out property <float> p-depth: 1.0;
+    in-out property <float> p-rate: 0.3;
+    in-out property <float> p-offset: 0.0;
+    in-out property <float> p-motion: 0.5;
+    in-out property <float> p-feedback: 0.0;
+    in-out property <float> p-spread: 25.0;
+    in-out property <float> p-mix: 100.0;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback scroll-changed(int);
+    callback delay-changed(float);
+    callback depth-changed(float);
+    callback rate-changed(float);
+    callback offset-changed(float);
+    callback motion-changed(float);
+    callback feedback-changed(float);
+    callback spread-changed(float);
+    callback mix-changed(float);
+    callback scale-changed(int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+
+        OledTopBar {
+            title: "Flanger.T";
+            subtitle: "MODULATED DELAY";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
+
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "SCROLL";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "spectral rotation · drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+
+                    OledSegmented {
+                        height: 26px;
+                        items: ["Off", "On"];
+                        selected <=> root.p-scroll;
+                        changed(i) => { root.scroll-changed(i); }
+                    }
+
+                    HorizontalLayout {
+                        height: 126px;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "DELAY";
+                            minimum: 0.1;
+                            maximum: 10.0;
+                            default-value: 1.0;
+                            value <=> root.p-delay;
+                            value-text: (round(root.p-delay * 100) / 100) + " ms";
+                            changed(v) => { root.delay-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "RATE";
+                            minimum: 0.1;
+                            maximum: 10.0;
+                            default-value: 0.3;
+                            value <=> root.p-rate;
+                            value-text: (round(root.p-rate * 100) / 100) + " Hz";
+                            changed(v) => { root.rate-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "DEPTH";
+                            minimum: 0.0;
+                            maximum: 10.0;
+                            default-value: 1.0;
+                            value <=> root.p-depth;
+                            value-text: (round(root.p-depth * 100) / 100) + " ms";
+                            changed(v) => { root.depth-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "OFFSET";
+                            minimum: -360.0;
+                            maximum: 360.0;
+                            default-value: 0.0;
+                            bipolar: true;
+                            value <=> root.p-offset;
+                            value-text: round(root.p-offset) + "°";
+                            changed(v) => { root.offset-changed(v); }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        height: 126px;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "MOTION";
+                            minimum: -10.0;
+                            maximum: 10.0;
+                            default-value: 0.5;
+                            bipolar: true;
+                            value <=> root.p-motion;
+                            value-text: (round(root.p-motion * 100) / 100) + " Hz";
+                            changed(v) => { root.motion-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "FEEDBACK";
+                            minimum: -98.0;
+                            maximum: 98.0;
+                            default-value: 0.0;
+                            bipolar: true;
+                            value <=> root.p-feedback;
+                            value-text: (round(root.p-feedback * 10) / 10) + " %";
+                            changed(v) => { root.feedback-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "SPREAD";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 25.0;
+                            value <=> root.p-spread;
+                            value-text: round(root.p-spread) + " %";
+                            changed(v) => { root.spread-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "MIX";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-mix;
+                            value-text: round(root.p-mix) + " %";
+                            changed(v) => { root.mix-changed(v); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "Flanger.T";
+        description: "Modulated fractional-delay flanger with feedback, stereo LFO spread and a scroll mode that rotates the signal through a Hilbert pair.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); };
+        closed => { root.settings-open = false; }
+    }
+}

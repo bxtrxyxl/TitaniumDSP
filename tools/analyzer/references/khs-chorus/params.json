@@ -1,0 +1,46 @@
+{
+ "plugin": "kHs Chorus.vst3",
+ "sample_rate": 48000,
+ "parameters": {
+  "bypass": {
+   "default": false,
+   "type": "bool"
+  },
+  "delay": {
+   "default_ms": 4.0,
+   "min_ms": 0.5,
+   "max_ms": 100.0,
+   "raw_mapping": "ms = 0.5 * 200^raw (log)"
+  },
+  "rate": {
+   "default_hz": 0.6,
+   "min_hz": 0.05,
+   "max_hz": 10.0,
+   "raw_mapping": "hz = 0.05 * 200^raw (log)"
+  },
+  "depth": {
+   "default_ms": 4.0,
+   "min_ms": 0.5,
+   "max_ms": 100.0,
+   "raw_mapping": "ms = 0.5 * 200^raw (log)"
+  },
+  "spread": {
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%"
+  },
+  "mix": {
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%"
+  },
+  "taps": {
+   "default": 2,
+   "min": 2,
+   "max": 3,
+   "raw_mapping": "taps = 2 + raw (threshold 0.5)"
+  }
+ }
+}

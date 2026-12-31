@@ -406,9 +406,19 @@ name = "bundle-entry"
 version = "0.1.0"
 dependencies = [
  "clap-sys",
+ "khs-air",
  "khs-bitcrush",
+ "khs-chorus",
+ "khs-compressor",
  "khs-distortion",
+ "khs-ensemble",
+ "khs-flanger",
+ "khs-limiter",
+ "khs-microshift",
+ "khs-phaser",
+ "khs-shaper",
  "khs-stereo",
+ "khs-tapestop",
 ]
 
 [[package]]
@@ -2206,7 +2216,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "khs-air"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
 name = "khs-bitcrush"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-chorus"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-compressor"
 version = "0.1.0"
 dependencies = [
  "dsp-core",
@@ -2228,7 +2271,84 @@ dependencies = [
 ]
 
 [[package]]
+name = "khs-ensemble"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-flanger"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-limiter"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-microshift"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-phaser"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-shaper"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
 name = "khs-stereo"
+version = "0.1.0"
+dependencies = [
+ "dsp-core",
+ "lx-aura",
+ "lx-aura-editor",
+ "slint",
+ "ui-oled",
+]
+
+[[package]]
+name = "khs-tapestop"
 version = "0.1.0"
 dependencies = [
  "dsp-core",

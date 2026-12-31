@@ -14,4 +14,14 @@ crate-type = ["cdylib", "rlib"]
 clap-sys = { workspace = true }
 khs-stereo = { path = "../../plugins/bxtrxyxl/khs-stereo" }
 khs-bitcrush = { path = "../../plugins/bxtrxyxl/khs-bitcrush" }
+khs-compressor = { path = "../../plugins/bxtrxyxl/khs-compressor" }
 khs-distortion = { path = "../../plugins/bxtrxyxl/khs-distortion" }
+khs-limiter = { path = "../../plugins/bxtrxyxl/khs-limiter" }
+khs-shaper = { path = "../../plugins/bxtrxyxl/khs-shaper" }
+khs-phaser = { path = "../../plugins/bxtrxyxl/khs-phaser" }
+khs-chorus = { path = "../../plugins/bxtrxyxl/khs-chorus" }
+khs-flanger = { path = "../../plugins/bxtrxyxl/khs-flanger" }
+khs-ensemble = { path = "../../plugins/bxtrxyxl/khs-ensemble" }
+khs-tapestop = { path = "../../plugins/bxtrxyxl/khs-tapestop" }
+khs-air = { path = "../../plugins/bxtrxyxl/khs-air" }
+khs-microshift = { path = "../../plugins/bxtrxyxl/khs-microshift" }

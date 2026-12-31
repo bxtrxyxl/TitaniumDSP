@@ -1,0 +1,49 @@
+{
+ "plugin": "kHs Ensemble.vst3",
+ "sample_rate": 48000,
+ "latency_samples": 722,
+ "parameters": {
+  "bypass": {
+   "default": false,
+   "type": "bool"
+  },
+  "voices": {
+   "default": 8,
+   "min": 2,
+   "max": 16,
+   "discrete": true,
+   "raw_mapping": "voices = round(2 + 14 * raw)"
+  },
+  "detune": {
+   "default": 50.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%",
+   "raw_mapping": "detune = 100 * raw"
+  },
+  "spread": {
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%",
+   "raw_mapping": "spread = 100 * raw"
+  },
+  "mix": {
+   "default": 100.0,
+   "min": 0.0,
+   "max": 100.0,
+   "unit": "%",
+   "raw_mapping": "mix = 100 * raw"
+  },
+  "motion": {
+   "default": "Sine",
+   "values": [
+    "Random",
+    "Symmetric",
+    "Sine"
+   ],
+   "raw_mapping": "index = round(2 * raw) (0 Random, 1 Symmetric, 2 Sine)"
+  }
+ },
+ "note": "defaults are the StudioBundle defaults (not probed); ranges, ids and raw mappings were recovered from parameter sweeps on the installed VST3."
+}

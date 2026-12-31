@@ -1,5 +1,5 @@
-// kHs Stereo reference — StudioBundle Material OLED True Black editor.
-import { OledTheme, OledPanel, OledEncoder, OledToggle, OledHeader, PluginFooter } from "@oled";
+// Stereo.T (kHs Stereo reference) — StudioBundle Ghost Precision OLED editor.
+import { OledTheme, OledPanel, OledEncoder, OledTopBar, OledSettingsOverlay } from "@oled";
 import "NotoSans-Regular.ttf";
 import "NotoSans-Bold.ttf";
 import "JetBrainsMono-Regular.ttf";
@@ -7,78 +7,131 @@ import "JetBrainsMono-Bold.ttf";
 
 export component AppWindow inherits Window {
     preferred-width: 520px;
-    preferred-height: 300px;
+    preferred-height: 244px;
     min-width: 520px;
-    min-height: 300px;
+    min-height: 244px;
     background: OledTheme.bg;
-    default-font-family: "Noto Sans";
+    default-font-family: OledTheme.sans;
+    title: "Stereo.T";
 
     in-out property <bool> p-bypass: false;
     in-out property <float> p-width: 100.0;
     in-out property <float> p-pan: 0.0;
     in-out property <float> p-mid: 100.0;
+    in-out property <float> p-scale-step: 1.0;
+
+    private property <bool> settings-open: false;
 
     callback bypass-changed(bool);
     callback width-changed(float);
     callback pan-changed(float);
     callback mid-changed(float);
+    callback scale-changed(int);
 
     VerticalLayout {
-        padding: 14px;
+        padding: 16px;
         spacing: 10px;
 
-        OledHeader {
-            title: "kHs Stereo";
-            subtitle: "M/S width · mid gain · equal-power balance";
+        OledTopBar {
+            title: "Stereo.T";
+            subtitle: "M/S WIDTH / BALANCE";
+            bypass <=> root.p-bypass;
+            bypass-changed(v) => { root.bypass-changed(v); }
+            settings-open: root.settings-open;
+            settings-clicked => { root.settings-open = !root.settings-open; }
         }
 
-        OledPanel {
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
             vertical-stretch: 1;
-            HorizontalLayout {
-                padding: 12px;
-                spacing: 10px;
-                alignment: space-around;
+            spacing: 10px;
+            opacity: root.p-bypass ? 0.35 : 1.0;
+            animate opacity { duration: 200ms; easing: ease-out; }
 
-                OledEncoder {
-                    label: "WIDTH";
-                    minimum: 0.0;
-                    maximum: 600.0;
-                    value <=> root.p-width;
-                    value-text: round(root.p-width) + " %";
-                    changed(v) => { root.width-changed(v); }
-                }
+            OledPanel {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 12px;
+                    spacing: 8px;
 
-                OledEncoder {
-                    label: "PAN";
-                    minimum: -1.0;
-                    maximum: 1.0;
-                    bipolar: true;
-                    value <=> root.p-pan;
-                    value-text: root.p-pan < -0.005 ? round(-root.p-pan * 100) + " L"
-                        : (root.p-pan > 0.005 ? round(root.p-pan * 100) + " R" : "C");
-                    changed(v) => { root.pan-changed(v); }
-                }
+                    HorizontalLayout {
+                        height: 18px;
+                        spacing: 8px;
+                        Text {
+                            text: "WIDTH & BALANCE";
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            font-weight: 600;
+                            letter-spacing: 1.2px;
+                            color: OledTheme.text;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "drag · shift = fine · double-click resets";
+                            horizontal-stretch: 1;
+                            font-family: OledTheme.sans;
+                            font-size: 10px;
+                            color: OledTheme.muted;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
 
-                OledEncoder {
-                    label: "MID";
-                    minimum: 0.0;
-                    maximum: 100.0;
-                    value <=> root.p-mid;
-                    value-text: round(root.p-mid) + " %";
-                    changed(v) => { root.mid-changed(v); }
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        spacing: 0px;
+                        alignment: space-around;
+
+                        OledEncoder {
+                            label: "WIDTH";
+                            minimum: 0.0;
+                            maximum: 600.0;
+                            default-value: 100.0;
+                            value <=> root.p-width;
+                            value-text: round(root.p-width) + " %";
+                            changed(v) => { root.width-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "PAN";
+                            minimum: -1.0;
+                            maximum: 1.0;
+                            default-value: 0.0;
+                            bipolar: true;
+                            value <=> root.p-pan;
+                            value-text: root.p-pan < -0.005 ? round(-root.p-pan * 100) + " L"
+                                : (root.p-pan > 0.005 ? round(root.p-pan * 100) + " R" : "C");
+                            changed(v) => { root.pan-changed(v); }
+                        }
+
+                        OledEncoder {
+                            label: "MID";
+                            minimum: 0.0;
+                            maximum: 100.0;
+                            default-value: 100.0;
+                            value <=> root.p-mid;
+                            value-text: round(root.p-mid) + " %";
+                            changed(v) => { root.mid-changed(v); }
+                        }
+                    }
                 }
             }
         }
+    }
 
-        OledToggle {
-            label: "Bypass";
-            checked <=> root.p-bypass;
-            toggled(v) => { root.bypass-changed(v); }
-        }
-
-        PluginFooter {
-            author: "bxtrxyxl";
-            version: "0.1.0";
-        }
+    if root.settings-open : OledSettingsOverlay {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        title: "Stereo.T";
+        description: "M/S width, mid gain and equal-power balance.";
+        author: "bxtrxyxl";
+        version: "0.1.0";
+        forked: false;
+        fork-origin: "";
+        scale-step <=> root.p-scale-step;
+        scale-changed(percent) => { root.scale-changed(percent); }
+        closed => { root.settings-open = false; }
     }
 }

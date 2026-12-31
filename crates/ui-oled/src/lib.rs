@@ -1,4 +1,4 @@
-//! Material OLED True Black design system for StudioBundle.
+//! Ghost Precision OLED design system for StudioBundle.
 //!
 //! Slint sources live in `ui/` and are exposed to plugin build scripts as the
 //! `@oled` library (see [`compile`]). Fonts (Noto Sans, JetBrains Mono, OFL)
@@ -40,18 +40,21 @@ pub fn compile(entry: impl AsRef<std::path::Path>) -> Result<(), Box<dyn std::er
 /// Design tokens mirrored from `ui/theme.slint` for Rust-side tests and tooling.
 pub mod tokens {
     pub const BG: &str = "#000000";
-    pub const SURFACE: &str = "#0A0A0A";
-    pub const SURFACE_2: &str = "#0E0E0E";
-    pub const OUTLINE: &str = "#1E1E1E";
-    pub const OUTLINE_ACTIVE: &str = "#333333";
-    pub const TEXT: &str = "#EDEDED";
-    pub const TEXT_MUTED: &str = "#737373";
+    pub const OUTLINE: &str = "rgba(255, 255, 255, 0.16)";
+    pub const OUTLINE_HI: &str = "rgba(255, 255, 255, 0.36)";
+    pub const TEXT: &str = "#F2F2F2";
+    pub const MUTED: &str = "rgba(255, 255, 255, 0.52)";
+    pub const FAINT: &str = "rgba(255, 255, 255, 0.24)";
+    pub const GHOST: &str = "rgba(255, 255, 255, 0.06)";
+    pub const DIAL: &str = "#141414";
+    pub const DIAL_HI: &str = "#2E2E2E";
     pub const ACCENT: &str = "#FFFFFF";
-    pub const ACCENT_CYAN: &str = "#22D3EE";
-    pub const ACCENT_INDIGO: &str = "#818CF8";
-    pub const ACCENT_AMBER: &str = "#FBBF24";
-    pub const ACCENT_ROSE: &str = "#FB7185";
-    pub const ACCENT_EMERALD: &str = "#34D399";
+    pub const SVC_RED: &str = "#FF2D2D";
+    pub const SVC_AMBER: &str = "#FFB300";
+    pub const SVC_LIME: &str = "#AAFF00";
+    pub const SVC_CYAN: &str = "#00E5FF";
+    pub const SVC_VIOLET: &str = "#B16BFF";
+    pub const SVC_PINK: &str = "#FF3EA5";
 }
 
 #[cfg(test)]
@@ -60,23 +63,35 @@ mod tests {
 
     #[test]
     fn theme_slint_uses_the_token_values() {
-        let theme = include_str!("../ui/theme.slint").to_lowercase();
-        for hex in [
+        let theme: String = include_str!("../ui/theme.slint")
+            .to_lowercase()
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect();
+        for token in [
             tokens::BG,
-            tokens::SURFACE,
-            tokens::SURFACE_2,
             tokens::OUTLINE,
-            tokens::OUTLINE_ACTIVE,
+            tokens::OUTLINE_HI,
             tokens::TEXT,
-            tokens::TEXT_MUTED,
+            tokens::MUTED,
+            tokens::FAINT,
+            tokens::GHOST,
+            tokens::DIAL,
+            tokens::DIAL_HI,
             tokens::ACCENT,
-            tokens::ACCENT_CYAN,
-            tokens::ACCENT_INDIGO,
-            tokens::ACCENT_AMBER,
-            tokens::ACCENT_ROSE,
-            tokens::ACCENT_EMERALD,
+            tokens::SVC_RED,
+            tokens::SVC_AMBER,
+            tokens::SVC_LIME,
+            tokens::SVC_CYAN,
+            tokens::SVC_VIOLET,
+            tokens::SVC_PINK,
         ] {
-            assert!(theme.contains(&hex.to_lowercase()), "theme.slint is missing {hex}");
+            let needle: String = token
+                .to_lowercase()
+                .chars()
+                .filter(|c| !c.is_whitespace())
+                .collect();
+            assert!(theme.contains(&needle), "theme.slint is missing {token}");
         }
     }
 }

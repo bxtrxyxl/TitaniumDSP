@@ -1,5 +1,6 @@
-// Vector rotary encoder: 270-degree track, 1.5px value arc, thin pointer, mono value.
-// Vertical drag changes the value; bipolar mode grows the arc from the top (12 o'clock).
+// Ghost Precision rotary encoder: 270-degree hairline track, 2px white value arc,
+// dark-gray body (#141414 / #2E2E2E rim), thin pointer, mono readout.
+// Vertical drag changes the value; Shift+drag is fine; double-click resets to default.
 
 import { OledTheme } from "theme.slint";
 
@@ -7,63 +8,73 @@ export component OledEncoder inherits Rectangle {
     in-out property <float> value: 0.0;
     in property <float> minimum: 0.0;
     in property <float> maximum: 1.0;
+    in property <float> default-value: 0.0;
     in property <string> label: "";
     in property <string> value-text: "";
-    in property <color> accent: OledTheme.accent;
     in property <bool> bipolar: false;
     in property <length> drag-height: 150px;
+    in property <float> fine-factor: 0.2;
+    in property <color> accent: OledTheme.text;
 
     callback changed(float);
 
-    width: 76px;
-    height: 96px;
+    width: 92px;
+    height: 126px;
     background: transparent;
 
     property <float> range: max(0.000001, root.maximum - root.minimum);
     property <float> norm: clamp((root.value - root.minimum) / root.range, 0.0, 1.0);
     property <float> val-angle: 135 + root.norm * 270;
+    animate val-angle { duration: 120ms; easing: cubic-bezier(0.25, 0.8, 0.35, 1); }
     property <bool> show-arc: root.bipolar ? abs(root.val-angle - 270) > 0.5 : root.norm > 0.002;
+    pure function ax(a: float) -> float { return 40 + 30 * cos(a * 1deg); }
+    pure function ay(a: float) -> float { return 40 + 30 * sin(a * 1deg); }
 
-    pure function ax(a: float) -> float { 34 + 26 * cos(a * 1deg) }
-    pure function ay(a: float) -> float { 34 + 26 * sin(a * 1deg) }
+    // Dial ticks.
+    for i in 11 : Rectangle {
+        x: (parent.width - 80px) / 2 + 40px + 35px * cos((135 + i * 27) * 1deg) - 1px;
+        y: 40px + 35px * sin((135 + i * 27) * 1deg) - 1px;
+        width: 2px;
+        height: 2px;
+        border-radius: 1px;
+        background: OledTheme.faint;
+    }
 
-    // Track (full 270-degree sweep).
+    // Track.
     Path {
-        x: (parent.width - 68px) / 2;
+        x: (parent.width - 80px) / 2;
         y: 0px;
-        width: 68px;
-        height: 68px;
+        width: 80px;
+        height: 80px;
         viewbox-x: 0;
         viewbox-y: 0;
-        viewbox-width: 68;
-        viewbox-height: 68;
-        stroke: touch.has-hover ? OledTheme.outline-active : OledTheme.outline;
+        viewbox-width: 80;
+        viewbox-height: 80;
+        stroke: touch.has-hover ? OledTheme.outline-hi : OledTheme.outline;
         stroke-width: 1.5px;
-
         MoveTo { x: root.ax(135); y: root.ay(135); }
         ArcTo {
             x: root.ax(405);
             y: root.ay(405);
-            radius-x: 26;
-            radius-y: 26;
+            radius-x: 30;
+            radius-y: 30;
             sweep: true;
             large-arc: true;
         }
     }
 
-    // Value arc (unipolar from 135deg, bipolar from 270deg).
+    // Value arc.
     if root.show-arc : Path {
-        x: (parent.width - 68px) / 2;
+        x: (parent.width - 80px) / 2;
         y: 0px;
-        width: 68px;
-        height: 68px;
+        width: 80px;
+        height: 80px;
         viewbox-x: 0;
         viewbox-y: 0;
-        viewbox-width: 68;
-        viewbox-height: 68;
+        viewbox-width: 80;
+        viewbox-height: 80;
         stroke: root.accent;
         stroke-width: 2px;
-
         MoveTo {
             x: root.ax(root.bipolar ? 270 : 135);
             y: root.ay(root.bipolar ? 270 : 135);
@@ -71,50 +82,62 @@ export component OledEncoder inherits Rectangle {
         ArcTo {
             x: root.ax(root.val-angle);
             y: root.ay(root.val-angle);
-            radius-x: 26;
-            radius-y: 26;
+            radius-x: 30;
+            radius-y: 30;
             sweep: root.bipolar ? root.val-angle >= 270 : true;
             large-arc: root.bipolar ? false : root.norm > 0.6667;
         }
     }
 
+    // Gray knob body — the only gray surface in the system.
+    Rectangle {
+        x: (parent.width - 44px) / 2;
+        y: 18px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: OledTheme.dial;
+        border-width: 1px;
+        border-color: OledTheme.dial-hi;
+    }
+
     // Pointer.
     Path {
-        x: (parent.width - 68px) / 2;
+        x: (parent.width - 80px) / 2;
         y: 0px;
-        width: 68px;
-        height: 68px;
+        width: 80px;
+        height: 80px;
         viewbox-x: 0;
         viewbox-y: 0;
-        viewbox-width: 68;
-        viewbox-height: 68;
+        viewbox-width: 80;
+        viewbox-height: 80;
         stroke: root.accent;
-        stroke-width: 1.5px;
-
-        MoveTo { x: 34; y: 34; }
+        stroke-width: 1.6px;
+        MoveTo { x: 40; y: 40; }
         LineTo {
-            x: 34 + 14 * cos(root.val-angle * 1deg);
-            y: 34 + 14 * sin(root.val-angle * 1deg);
+            x: 40 + 18 * cos(root.val-angle * 1deg);
+            y: 40 + 18 * sin(root.val-angle * 1deg);
         }
     }
 
     // Center cap.
     Rectangle {
-        x: (parent.width - 6px) / 2;
-        y: 31px;
-        width: 6px;
-        height: 6px;
-        border-radius: 3px;
+        x: (parent.width - 4px) / 2;
+        y: 38px;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
         background: root.accent;
     }
 
     Text {
-        y: 68px;
+        y: 88px;
         width: parent.width;
         height: 15px;
         text: root.value-text;
-        font-family: OledTheme.font-mono-family;
-        font-size: OledTheme.font-mono;
+        font-family: OledTheme.mono;
+        font-size: 11px;
+        font-weight: 600;
         color: OledTheme.text;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -122,13 +145,14 @@ export component OledEncoder inherits Rectangle {
     }
 
     Text {
-        y: 83px;
+        y: 104px;
         width: parent.width;
-        height: 13px;
+        height: 12px;
         text: root.label;
-        font-family: OledTheme.font-sans;
-        font-size: OledTheme.font-label;
-        color: OledTheme.text-muted;
+        font-family: OledTheme.sans;
+        font-size: 10px;
+        color: OledTheme.muted;
+        letter-spacing: 0.9px;
         horizontal-alignment: center;
         vertical-alignment: center;
         overflow: elide;
@@ -136,24 +160,31 @@ export component OledEncoder inherits Rectangle {
 
     touch := TouchArea {
         width: parent.width;
-        height: 68px;
+        height: 86px;
         mouse-cursor: pointer;
-        property <float> start-value: 0.0;
+        property <length> last-y: 0px;
+        property <bool> fine: false;
 
         pointer-event(ev) => {
+            fine = ev.modifiers.shift;
             if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
-                start-value = root.value;
-            }
-        }
-        moved => {
-            if touch.pressed {
+                last-y = touch.mouse-y;
+            } else if ev.kind == PointerEventKind.move && touch.pressed {
+                let dy = (last-y - touch.mouse-y) / 1px;
+                touch.last-y = touch.mouse-y;
+                let factor = fine ? root.fine-factor : 1.0;
                 root.value = clamp(
-                    start-value - (touch.mouse-y - touch.pressed-y) / root.drag-height * root.range,
+                    root.value + dy / (root.drag-height / 1px) * root.range * factor,
                     root.minimum,
                     root.maximum,
                 );
                 root.changed(root.value);
             }
+        }
+
+        double-clicked => {
+            root.value = root.default-value;
+            root.changed(root.value);
         }
     }
 }

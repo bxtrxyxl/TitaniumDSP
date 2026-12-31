@@ -1,0 +1,92 @@
+// Ghost Precision one-line editor header: title + subtitle + ACTIVE/BYPASSED status,
+// Bypass toggle and gear. Author/version/FORK metadata lives in the settings overlay.
+
+import { OledTheme } from "theme.slint";
+import { OledLed } from "misc.slint";
+import { OledToggle } from "toggle.slint";
+import { OledSettingsButton } from "settings.slint";
+
+export component OledTopBar inherits Rectangle {
+    in property <string> title: "";
+    in property <string> subtitle: "";
+    in-out property <bool> bypass: false;
+    in property <bool> settings-open: false;
+
+    callback bypass-changed(bool);
+    callback settings-clicked();
+
+    height: 26px;
+    background: transparent;
+
+    HorizontalLayout {
+        x: 0px;
+        y: 0px;
+        width: parent.width - 160px;
+        height: parent.height;
+        spacing: 8px;
+
+        Text {
+            text: root.title;
+            font-family: OledTheme.sans;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: OledTheme.text;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+
+        if root.subtitle != "" : Rectangle {
+            width: 1px;
+            height: 14px;
+            background: OledTheme.outline;
+        }
+
+        if root.subtitle != "" : Text {
+            text: root.subtitle;
+            horizontal-stretch: 1;
+            font-family: OledTheme.mono;
+            font-size: 10px;
+            color: OledTheme.muted;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.subtitle == "" : Rectangle { horizontal-stretch: 1; }
+
+        OledLed {
+            on: !root.bypass;
+            tone: root.bypass ? OledTheme.svc-amber : OledTheme.svc-lime;
+        }
+
+        Text {
+            width: 62px;
+            text: root.bypass ? "BYPASSED" : "ACTIVE";
+            font-family: OledTheme.mono;
+            font-size: 9px;
+            letter-spacing: 0.8px;
+            color: root.bypass ? OledTheme.svc-amber : OledTheme.svc-lime;
+            vertical-alignment: center;
+            overflow: elide;
+            animate color { duration: 150ms; easing: ease-out; }
+        }
+    }
+
+    OledToggle {
+        x: parent.width - 148px;
+        y: 1px;
+        width: 112px;
+        height: 24px;
+        label: "Bypass";
+        checked <=> root.bypass;
+        toggled(v) => { root.bypass-changed(v); }
+    }
+
+    OledSettingsButton {
+        x: parent.width - 26px;
+        y: 0px;
+        width: 26px;
+        height: 26px;
+        active: root.settings-open;
+        clicked => { root.settings-clicked(); }
+    }
+}

@@ -1,0 +1,931 @@
+﻿// OLED Concept 03 — "Flow Editorial"
+// Usability-first universal plugin kit: signal-flow layout, presets with real recall,
+// A/B compare, Shift+drag fine control, live EQ band read-out, and a help sheet.
+import "../../crates/ui-oled/fonts/NotoSans-Regular.ttf";
+import "../../crates/ui-oled/fonts/NotoSans-Bold.ttf";
+import "../../crates/ui-oled/fonts/JetBrainsMono-Regular.ttf";
+import "../../crates/ui-oled/fonts/JetBrainsMono-Bold.ttf";
+
+global T {
+    in-out property <color> bg: #000000;
+    in-out property <color> outline: rgba(255, 255, 255, 0.16);
+    in-out property <color> outline-hi: rgba(255, 255, 255, 0.36);
+    in-out property <color> text: #f2f2f2;
+    in-out property <color> muted: rgba(255, 255, 255, 0.52);
+    in-out property <color> faint: rgba(255, 255, 255, 0.24);
+    in-out property <color> ghost: rgba(255, 255, 255, 0.06);
+    in-out property <color> dial: #2a2a2a;
+    in-out property <color> dial-hi: #3d3d3d;
+    out property <length> r-lg: 20px;
+    out property <length> r-md: 14px;
+    out property <length> r-sm: 10px;
+    out property <string> sans: "Noto Sans";
+    out property <string> mono: "JetBrains Mono";
+}
+
+component KitKnob inherits Rectangle {
+    in-out property <float> value: 0.0;
+    in property <float> minimum: 0.0;
+    in property <float> maximum: 100.0;
+    in property <float> default-value: 0.0;
+    in property <string> label: "";
+    in property <string> value-text: "";
+    in property <bool> bipolar: false;
+    callback changed(float);
+
+    width: 104px;
+    height: 132px;
+    background: transparent;
+
+    property <float> range: max(0.000001, root.maximum - root.minimum);
+    property <float> norm: clamp((root.value - root.minimum) / root.range, 0.0, 1.0);
+    property <float> val-angle: 135 + root.norm * 270;
+    property <bool> show-arc: root.bipolar ? abs(root.val-angle - 270) > 0.5 : root.norm > 0.002;
+    pure function ax(a: float) -> float { return 44 + 32 * cos(a * 1deg); }
+    pure function ay(a: float) -> float { return 44 + 32 * sin(a * 1deg); }
+
+    // Dial ticks.
+    for i in 11 : Rectangle {
+        x: (parent.width - 88px) / 2 + 44px + 38px * cos((135 + i * 27) * 1deg) - 1px;
+        y: 44px + 38px * sin((135 + i * 27) * 1deg) - 1px;
+        width: 2px;
+        height: 2px;
+        border-radius: 1px;
+        background: T.faint;
+    }
+
+    // Track.
+    Path {
+        x: (parent.width - 88px) / 2;
+        y: 0px;
+        width: 88px;
+        height: 88px;
+        viewbox-width: 88;
+        viewbox-height: 88;
+        stroke: touch.has-hover || touch.pressed ? T.outline-hi : T.outline;
+        stroke-width: 1.5px;
+        MoveTo { x: root.ax(135); y: root.ay(135); }
+        ArcTo { x: root.ax(405); y: root.ay(405); radius-x: 32; radius-y: 32; sweep: true; large-arc: true; }
+    }
+
+    // Value arc.
+    if root.show-arc : Path {
+        x: (parent.width - 88px) / 2;
+        y: 0px;
+        width: 88px;
+        height: 88px;
+        viewbox-width: 88;
+        viewbox-height: 88;
+        stroke: T.text;
+        stroke-width: 2px;
+        MoveTo { x: root.ax(root.bipolar ? 270 : 135); y: root.ay(root.bipolar ? 270 : 135); }
+        ArcTo {
+            x: root.ax(root.val-angle);
+            y: root.ay(root.val-angle);
+            radius-x: 32;
+            radius-y: 32;
+            sweep: root.bipolar ? root.val-angle >= 270 : true;
+            large-arc: root.bipolar ? false : root.norm > 0.6667;
+        }
+    }
+
+    // Gray knob body — the only gray surface in the system.
+    Rectangle {
+        x: (parent.width - 50px) / 2;
+        y: 19px;
+        width: 50px;
+        height: 50px;
+        border-radius: 25px;
+        background: T.dial;
+        border-width: 1px;
+        border-color: T.dial-hi;
+    }
+    Rectangle {
+        x: (parent.width - 40px) / 2;
+        y: 24px;
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        border-width: 1px;
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    // Pointer.
+    Path {
+        x: (parent.width - 88px) / 2;
+        y: 0px;
+        width: 88px;
+        height: 88px;
+        viewbox-width: 88;
+        viewbox-height: 88;
+        stroke: T.text;
+        stroke-width: 2px;
+        MoveTo { x: 44; y: 44; }
+        LineTo { x: 44 + 21 * cos(root.val-angle * 1deg); y: 44 + 21 * sin(root.val-angle * 1deg); }
+    }
+
+    Rectangle {
+        x: (parent.width - 4px) / 2;
+        y: 42px;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
+        background: T.text;
+    }
+
+    Text {
+        y: 94px;
+        width: parent.width;
+        height: 18px;
+        text: root.value-text;
+        font-family: T.mono;
+        font-size: 13px;
+        font-weight: 700;
+        color: T.text;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    Text {
+        y: 114px;
+        width: parent.width;
+        height: 12px;
+        text: root.label;
+        font-family: T.sans;
+        font-size: 10px;
+        color: touch.has-hover ? T.text : T.muted;
+        letter-spacing: 1.0px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    touch := TouchArea {
+        width: parent.width;
+        height: 94px;
+        mouse-cursor: pointer;
+        property <float> start-value: 0.0;
+        property <bool> fine-mode: false;
+
+        pointer-event(ev) => {
+            if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                start-value = root.value;
+                fine-mode = ev.modifiers.shift;
+            }
+            if ev.kind == PointerEventKind.move {
+                fine-mode = ev.modifiers.shift;
+            }
+        }
+        moved => {
+            if touch.pressed {
+                root.value = clamp(
+                    start-value - (touch.mouse-y - touch.pressed-y) / (fine-mode ? 650px : 170px) * root.range,
+                    root.minimum,
+                    root.maximum,
+                );
+                root.changed(root.value);
+            }
+        }
+        double-clicked => {
+            root.value = root.default-value;
+            root.changed(root.value);
+        }
+    }
+}
+
+component KitSlider inherits Rectangle {
+    in-out property <float> value: 0.0;
+    in property <float> minimum: 0.0;
+    in property <float> maximum: 100.0;
+    in property <float> default-value: 0.0;
+    in property <string> label: "";
+    in property <string> value-text: "";
+    callback changed(float);
+
+    height: 40px;
+    background: transparent;
+    property <float> range: max(0.000001, root.maximum - root.minimum);
+    property <float> norm: clamp((root.value - root.minimum) / root.range, 0.0, 1.0);
+
+    Text {
+        x: 0px; y: 0px; height: 14px; width: parent.width - 72px;
+        text: root.label;
+        font-family: T.sans; font-size: 10px; color: touch.has-hover ? T.text : T.muted;
+        letter-spacing: 0.9px; vertical-alignment: center; overflow: elide;
+    }
+    Text {
+        x: parent.width - 72px; y: 0px; height: 14px; width: 72px;
+        text: root.value-text;
+        font-family: T.mono; font-size: 11px; font-weight: 600; color: T.text;
+        horizontal-alignment: right; vertical-alignment: center; overflow: elide;
+    }
+    Rectangle {
+        x: 0px; y: 27px; width: parent.width; height: 3px; border-radius: 1.5px;
+        background: touch.has-hover ? T.outline-hi : T.outline;
+    }
+    Rectangle {
+        x: 0px; y: 27px; width: root.norm * parent.width; height: 3px; border-radius: 1.5px;
+        background: T.text;
+    }
+    Rectangle {
+        x: clamp(root.norm * parent.width - 6px, 0px, max(0px, parent.width - 12px));
+        y: 22px; width: 12px; height: 12px; border-radius: 6px;
+        background: T.text;
+    }
+    touch := TouchArea {
+        x: 0px; y: 18px; width: parent.width; height: 24px;
+        mouse-cursor: pointer;
+        function update(mx: length) {
+            let n = clamp(mx / max(1px, touch.width), 0.0, 1.0);
+            root.value = root.minimum + n * root.range;
+            root.changed(root.value);
+        }
+        pointer-event(ev) => {
+            if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left { update(touch.mouse-x); }
+        }
+        moved => { if touch.pressed { update(touch.mouse-x); } }
+        double-clicked => { root.value = root.default-value; root.changed(root.value); }
+    }
+}
+
+component KitToggle inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <string> label: "";
+    callback toggled(bool);
+
+    height: 24px;
+    background: transparent;
+    Text {
+        x: 0px; y: 0px; width: parent.width - 44px; height: parent.height;
+        text: root.label;
+        font-family: T.sans; font-size: 11px; color: touch.has-hover ? T.text : T.text;
+        vertical-alignment: center; overflow: elide;
+    }
+    Rectangle {
+        x: parent.width - 34px; y: (parent.height - 16px) / 2; width: 30px; height: 16px; border-radius: 8px;
+        background: root.checked ? T.text : transparent;
+        border-width: 1px; border-color: root.checked ? T.text : (touch.has-hover ? T.outline-hi : T.outline);
+        Rectangle {
+            x: root.checked ? parent.width - 12px : 3px;
+            y: 3px; width: 8px; height: 8px; border-radius: 4px;
+            background: root.checked ? T.bg : T.muted;
+        }
+    }
+    touch := TouchArea {
+        width: parent.width; height: parent.height; mouse-cursor: pointer;
+        clicked => { root.checked = !root.checked; root.toggled(root.checked); }
+    }
+}
+
+component KitButton inherits Rectangle {
+    in property <string> text: "";
+    in property <bool> checked: false;
+    callback clicked();
+    height: 26px;
+    border-radius: self.height / 2;
+    background: root.checked ? T.text : (touch.has-hover ? rgba(255, 255, 255, 0.08) : transparent);
+    border-width: 1px;
+    border-color: root.checked ? T.text : (touch.has-hover ? T.outline-hi : T.outline);
+    Text {
+        width: parent.width; height: parent.height; text: root.text;
+        font-family: T.sans; font-size: 10px; font-weight: 600; letter-spacing: 0.7px;
+        color: root.checked ? T.bg : T.text;
+        horizontal-alignment: center; vertical-alignment: center; overflow: elide;
+    }
+    touch := TouchArea {
+        width: parent.width; height: parent.height; mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component KitBadge inherits Rectangle {
+    in property <string> text: "";
+    height: 20px;
+    width: text-txt.preferred-width + 14px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: T.outline;
+    text-txt := Text {
+        x: 7px; y: 0px; height: parent.height; text: root.text;
+        font-family: T.mono; font-size: 9px; color: T.muted;
+        vertical-alignment: center;
+    }
+}
+
+component KitGear inherits Rectangle {
+    in property <bool> active: false;
+    callback clicked();
+    width: 26px; height: 26px; border-radius: 13px;
+    background: (touch.has-hover || root.active) ? T.dial : transparent;
+    border-width: 1px;
+    border-color: (touch.has-hover || root.active) ? T.outline-hi : T.outline;
+    Rectangle { x: 6px; y: 8px; width: 14px; height: 1px; background: T.text; }
+    Rectangle { x: 14px; y: 6px; width: 2px; height: 5px; border-radius: 1px; background: T.text; }
+    Rectangle { x: 6px; y: 13px; width: 14px; height: 1px; background: T.text; }
+    Rectangle { x: 8px; y: 11px; width: 2px; height: 5px; border-radius: 1px; background: T.text; }
+    Rectangle { x: 6px; y: 18px; width: 14px; height: 1px; background: T.text; }
+    Rectangle { x: 15px; y: 16px; width: 2px; height: 5px; border-radius: 1px; background: T.text; }
+    touch := TouchArea { width: 100%; height: 100%; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+
+component KitMeter inherits Rectangle {
+    in property <float> left: 0.5;
+    in property <float> right: 0.5;
+    height: 28px;
+    background: transparent;
+    Text { x: 0px; y: 0px; width: 12px; height: 8px; text: "L"; font-family: T.mono; font-size: 9px; color: T.muted; vertical-alignment: center; }
+    Rectangle { x: 16px; y: 3px; width: parent.width - 16px; height: 3px; border-radius: 1.5px; background: rgba(255, 255, 255, 0.10); }
+    Rectangle { x: 16px; y: 3px; width: clamp(root.left, 0.0, 1.0) * (parent.width - 16px); height: 3px; border-radius: 1.5px; background: T.text; }
+    Text { x: 0px; y: 12px; width: 12px; height: 8px; text: "R"; font-family: T.mono; font-size: 9px; color: T.muted; vertical-alignment: center; }
+    Rectangle { x: 16px; y: 15px; width: parent.width - 16px; height: 3px; border-radius: 1.5px; background: rgba(255, 255, 255, 0.10); }
+    Rectangle { x: 16px; y: 15px; width: clamp(root.right, 0.0, 1.0) * (parent.width - 16px); height: 3px; border-radius: 1.5px; background: T.text; }
+}
+
+component EqDot inherits Rectangle {
+    in property <bool> active: false;
+    width: 14px; height: 14px;
+    background: transparent;
+    if root.active : Rectangle {
+        x: -6px; y: -6px; width: 26px; height: 26px; border-radius: 13px;
+        border-width: 1px; border-color: rgba(255, 255, 255, 0.42);
+    }
+    Rectangle {
+        width: 100%; height: 100%; border-radius: 7px;
+        background: T.bg; border-width: 1.5px; border-color: T.text;
+    }
+    Rectangle { x: 5px; y: 5px; width: 4px; height: 4px; border-radius: 2px; background: T.text; }
+}
+
+component KitEq inherits Rectangle {
+    in-out property <float> b1x: 0.08; in-out property <float> b1g: -3.0;
+    in-out property <float> b2x: 0.25; in-out property <float> b2g: 4.0;
+    in-out property <float> b3x: 0.43; in-out property <float> b3g: -1.5;
+    in-out property <float> b4x: 0.60; in-out property <float> b4g: 3.0;
+    in-out property <float> b5x: 0.77; in-out property <float> b5g: -4.5;
+    in-out property <float> b6x: 0.92; in-out property <float> b6g: 2.5;
+    in-out property <int> sel: 0;
+
+    out property <float> sel-gain: root.sel == 0 ? root.b1g : (root.sel == 1 ? root.b2g : (root.sel == 2 ? root.b3g : (root.sel == 3 ? root.b4g : (root.sel == 4 ? root.b5g : root.b6g))));
+    out property <string> sel-gain-text: (root.sel-gain >= 0 ? "+" : "") + round(root.sel-gain * 10) / 10 + " dB";
+
+    property <length> plot-h: max(90px, root.height - 50px);
+
+    function bell(x: float, c: float) -> float {
+        let d = (x - c) * 8.5;
+        return 1.0 / (1.0 + d * d * d * d);
+    }
+    function eq-y(x: float) -> float {
+        let g = root.b1g * root.bell(x, root.b1x)
+              + root.b2g * root.bell(x, root.b2x)
+              + root.b3g * root.bell(x, root.b3x)
+              + root.b4g * root.bell(x, root.b4x)
+              + root.b5g * root.bell(x, root.b5x)
+              + root.b6g * root.bell(x, root.b6x);
+        return 100 - clamp(g, -12.0, 12.0) * 7.5;
+    }
+    function db(v: float) -> string {
+        return (v >= 0 ? "+" : "") + round(v * 10) / 10;
+    }
+    function apply(i: int, mx: length, my: length) {
+        let nx = clamp(mx / max(1px, root.width), 0.02, 0.98);
+        let ng = clamp((0.5 - my / max(1px, root.plot-h)) * 200.0 / 7.5, -12.0, 12.0);
+        if i == 0 { root.b1x = nx; root.b1g = ng; root.sel = 0; }
+        if i == 1 { root.b2x = nx; root.b2g = ng; root.sel = 1; }
+        if i == 2 { root.b3x = nx; root.b3g = ng; root.sel = 2; }
+        if i == 3 { root.b4x = nx; root.b4g = ng; root.sel = 3; }
+        if i == 4 { root.b5x = nx; root.b5g = ng; root.sel = 4; }
+        if i == 5 { root.b6x = nx; root.b6g = ng; root.sel = 5; }
+    }
+    function pick(mx: length, my: length) -> int {
+        let d1 = abs(mx - root.b1x * root.width) + abs(my - (0.5 - root.b1g * 0.0375) * root.plot-h);
+        let d2 = abs(mx - root.b2x * root.width) + abs(my - (0.5 - root.b2g * 0.0375) * root.plot-h);
+        let d3 = abs(mx - root.b3x * root.width) + abs(my - (0.5 - root.b3g * 0.0375) * root.plot-h);
+        let d4 = abs(mx - root.b4x * root.width) + abs(my - (0.5 - root.b4g * 0.0375) * root.plot-h);
+        let d5 = abs(mx - root.b5x * root.width) + abs(my - (0.5 - root.b5g * 0.0375) * root.plot-h);
+        let d6 = abs(mx - root.b6x * root.width) + abs(my - (0.5 - root.b6g * 0.0375) * root.plot-h);
+        let m = min(d1, min(d2, min(d3, min(d4, min(d5, d6)))));
+        if m > 32px { return -1; }
+        if m == d1 { return 0; }
+        if m == d2 { return 1; }
+        if m == d3 { return 2; }
+        if m == d4 { return 3; }
+        if m == d5 { return 4; }
+        return 5;
+    }
+
+    plot := Rectangle {
+        y: 0px;
+        width: parent.width;
+        height: root.plot-h;
+        background: transparent;
+
+        // Grid.
+        for i in 3 : Rectangle {
+            x: 0px;
+            y: (i + 1) * parent.height / 4;
+            width: parent.width;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        Rectangle { x: 0px; y: parent.height / 2; width: parent.width; height: 1px; background: T.outline; }
+        for i in 5 : Rectangle {
+            x: (i + 1) * parent.width / 6;
+            y: 0px;
+            width: 1px;
+            height: parent.height;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        // Soft area under curve.
+        Path {
+            width: parent.width; height: parent.height;
+            viewbox-width: 600; viewbox-height: 200;
+            fill: rgba(255, 255, 255, 0.035);
+            MoveTo { x: 0; y: 200; }
+            LineTo { x: 0; y: root.eq-y(0); }
+            LineTo { x: 18.75; y: root.eq-y(0.03125); }
+            LineTo { x: 37.5; y: root.eq-y(0.0625); }
+            LineTo { x: 56.25; y: root.eq-y(0.09375); }
+            LineTo { x: 75; y: root.eq-y(0.125); }
+            LineTo { x: 93.75; y: root.eq-y(0.15625); }
+            LineTo { x: 112.5; y: root.eq-y(0.1875); }
+            LineTo { x: 131.25; y: root.eq-y(0.21875); }
+            LineTo { x: 150; y: root.eq-y(0.25); }
+            LineTo { x: 168.75; y: root.eq-y(0.28125); }
+            LineTo { x: 187.5; y: root.eq-y(0.3125); }
+            LineTo { x: 206.25; y: root.eq-y(0.34375); }
+            LineTo { x: 225; y: root.eq-y(0.375); }
+            LineTo { x: 243.75; y: root.eq-y(0.40625); }
+            LineTo { x: 262.5; y: root.eq-y(0.4375); }
+            LineTo { x: 281.25; y: root.eq-y(0.46875); }
+            LineTo { x: 300; y: root.eq-y(0.5); }
+            LineTo { x: 318.75; y: root.eq-y(0.53125); }
+            LineTo { x: 337.5; y: root.eq-y(0.5625); }
+            LineTo { x: 356.25; y: root.eq-y(0.59375); }
+            LineTo { x: 375; y: root.eq-y(0.625); }
+            LineTo { x: 393.75; y: root.eq-y(0.65625); }
+            LineTo { x: 412.5; y: root.eq-y(0.6875); }
+            LineTo { x: 431.25; y: root.eq-y(0.71875); }
+            LineTo { x: 450; y: root.eq-y(0.75); }
+            LineTo { x: 468.75; y: root.eq-y(0.78125); }
+            LineTo { x: 487.5; y: root.eq-y(0.8125); }
+            LineTo { x: 506.25; y: root.eq-y(0.84375); }
+            LineTo { x: 525; y: root.eq-y(0.875); }
+            LineTo { x: 543.75; y: root.eq-y(0.90625); }
+            LineTo { x: 562.5; y: root.eq-y(0.9375); }
+            LineTo { x: 581.25; y: root.eq-y(0.96875); }
+            LineTo { x: 600; y: root.eq-y(1.0); }
+            LineTo { x: 600; y: 200; }
+            Close { }
+        }
+
+        // Curve.
+        Path {
+            width: parent.width; height: parent.height;
+            viewbox-width: 600; viewbox-height: 200;
+            stroke: T.text; stroke-width: 1.75px;
+            MoveTo { x: 0; y: root.eq-y(0); }
+            LineTo { x: 18.75; y: root.eq-y(0.03125); }
+            LineTo { x: 37.5; y: root.eq-y(0.0625); }
+            LineTo { x: 56.25; y: root.eq-y(0.09375); }
+            LineTo { x: 75; y: root.eq-y(0.125); }
+            LineTo { x: 93.75; y: root.eq-y(0.15625); }
+            LineTo { x: 112.5; y: root.eq-y(0.1875); }
+            LineTo { x: 131.25; y: root.eq-y(0.21875); }
+            LineTo { x: 150; y: root.eq-y(0.25); }
+            LineTo { x: 168.75; y: root.eq-y(0.28125); }
+            LineTo { x: 187.5; y: root.eq-y(0.3125); }
+            LineTo { x: 206.25; y: root.eq-y(0.34375); }
+            LineTo { x: 225; y: root.eq-y(0.375); }
+            LineTo { x: 243.75; y: root.eq-y(0.40625); }
+            LineTo { x: 262.5; y: root.eq-y(0.4375); }
+            LineTo { x: 281.25; y: root.eq-y(0.46875); }
+            LineTo { x: 300; y: root.eq-y(0.5); }
+            LineTo { x: 318.75; y: root.eq-y(0.53125); }
+            LineTo { x: 337.5; y: root.eq-y(0.5625); }
+            LineTo { x: 356.25; y: root.eq-y(0.59375); }
+            LineTo { x: 375; y: root.eq-y(0.625); }
+            LineTo { x: 393.75; y: root.eq-y(0.65625); }
+            LineTo { x: 412.5; y: root.eq-y(0.6875); }
+            LineTo { x: 431.25; y: root.eq-y(0.71875); }
+            LineTo { x: 450; y: root.eq-y(0.75); }
+            LineTo { x: 468.75; y: root.eq-y(0.78125); }
+            LineTo { x: 487.5; y: root.eq-y(0.8125); }
+            LineTo { x: 506.25; y: root.eq-y(0.84375); }
+            LineTo { x: 525; y: root.eq-y(0.875); }
+            LineTo { x: 543.75; y: root.eq-y(0.90625); }
+            LineTo { x: 562.5; y: root.eq-y(0.9375); }
+            LineTo { x: 581.25; y: root.eq-y(0.96875); }
+            LineTo { x: 600; y: root.eq-y(1.0); }
+        }
+
+        // Handles.
+        EqDot { x: root.b1x * plot.width - 7px; y: (0.5 - root.b1g * 0.0375) * plot.height - 7px; active: root.sel == 0; }
+        EqDot { x: root.b2x * plot.width - 7px; y: (0.5 - root.b2g * 0.0375) * plot.height - 7px; active: root.sel == 1; }
+        EqDot { x: root.b3x * plot.width - 7px; y: (0.5 - root.b3g * 0.0375) * plot.height - 7px; active: root.sel == 2; }
+        EqDot { x: root.b4x * plot.width - 7px; y: (0.5 - root.b4g * 0.0375) * plot.height - 7px; active: root.sel == 3; }
+        EqDot { x: root.b5x * plot.width - 7px; y: (0.5 - root.b5g * 0.0375) * plot.height - 7px; active: root.sel == 4; }
+        EqDot { x: root.b6x * plot.width - 7px; y: (0.5 - root.b6g * 0.0375) * plot.height - 7px; active: root.sel == 5; }
+
+        eq-touch := TouchArea {
+            x: 0px; y: 0px; width: parent.width; height: parent.height;
+            mouse-cursor: pointer;
+            property <int> active-band: -1;
+            pointer-event(ev) => {
+                if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                    let picked = pick(eq-touch.mouse-x, eq-touch.mouse-y);
+                    active-band = picked;
+                    if picked >= 0 { apply(picked, eq-touch.mouse-x, eq-touch.mouse-y); }
+                }
+                if ev.kind == PointerEventKind.up { active-band = -1; }
+            }
+            moved => {
+                if eq-touch.pressed && active-band >= 0 {
+                    apply(active-band, eq-touch.mouse-x, eq-touch.mouse-y);
+                }
+            }
+            double-clicked => {
+                let picked = pick(eq-touch.mouse-x, eq-touch.mouse-y);
+                if picked == 0 { root.b1g = 0.0; }
+                if picked == 1 { root.b2g = 0.0; }
+                if picked == 2 { root.b3g = 0.0; }
+                if picked == 3 { root.b4g = 0.0; }
+                if picked == 4 { root.b5g = 0.0; }
+                if picked == 5 { root.b6g = 0.0; }
+            }
+        }
+    }
+
+    // Frequency ruler.
+    HorizontalLayout {
+        y: root.plot-h + 5px;
+        width: parent.width;
+        height: 14px;
+        spacing: 0px;
+        for f in ["20", "100", "500", "2k", "8k", "20k"] : Text {
+            text: f;
+            horizontal-stretch: 1;
+            horizontal-alignment: center;
+            font-family: T.mono;
+            font-size: 9px;
+            color: T.muted;
+            vertical-alignment: center;
+        }
+    }
+
+    // Live band gain read-outs.
+    HorizontalLayout {
+        y: root.plot-h + 24px;
+        width: parent.width;
+        height: 18px;
+        spacing: 0px;
+        Text { text: root.db(root.b1g) + " dB"; horizontal-stretch: 1; horizontal-alignment: center; font-family: T.mono; font-size: 10px; color: root.sel == 0 ? T.text : T.muted; vertical-alignment: center; }
+        Text { text: root.db(root.b2g) + " dB"; horizontal-stretch: 1; horizontal-alignment: center; font-family: T.mono; font-size: 10px; color: root.sel == 1 ? T.text : T.muted; vertical-alignment: center; }
+        Text { text: root.db(root.b3g) + " dB"; horizontal-stretch: 1; horizontal-alignment: center; font-family: T.mono; font-size: 10px; color: root.sel == 2 ? T.text : T.muted; vertical-alignment: center; }
+        Text { text: root.db(root.b4g) + " dB"; horizontal-stretch: 1; horizontal-alignment: center; font-family: T.mono; font-size: 10px; color: root.sel == 3 ? T.text : T.muted; vertical-alignment: center; }
+        Text { text: root.db(root.b5g) + " dB"; horizontal-stretch: 1; horizontal-alignment: center; font-family: T.mono; font-size: 10px; color: root.sel == 4 ? T.text : T.muted; vertical-alignment: center; }
+        Text { text: root.db(root.b6g) + " dB"; horizontal-stretch: 1; horizontal-alignment: center; font-family: T.mono; font-size: 10px; color: root.sel == 5 ? T.text : T.muted; vertical-alignment: center; }
+    }
+}
+
+export component AppWindow inherits Window {
+    preferred-width: 1120px;
+    preferred-height: 620px;
+    min-width: 1120px;
+    min-height: 620px;
+    title: "OLED Concept 03 — Flow Editorial";
+    background: T.bg;
+    default-font-family: T.sans;
+
+    in-out property <bool> bypass: false;
+    in-out property <bool> settings-open: false;
+    in-out property <bool> oversample: true;
+    in-out property <bool> soft-clip: false;
+    in-out property <bool> mid-side: false;
+    in-out property <bool> limiter: true;
+    in-out property <int> preset: 0;
+    in-out property <int> p-type: 0;
+
+    in-out property <float> drive: 64.0;
+    in-out property <float> bias: 0.0;
+    in-out property <float> tone: 42.0;
+    in-out property <float> spread: 35.0;
+    in-out property <float> dynamics: 58.0;
+    in-out property <float> input-level: 72.0;
+    in-out property <float> mix: 82.0;
+    in-out property <float> wet: 80.0;
+    in-out property <float> output-level: 64.0;
+
+    property <string> preset-name: root.preset == 0 ? "INIT" : (root.preset == 1 ? "VOCAL AIR" : "DRUM GLUE");
+
+    function apply-preset(i: int) {
+        root.preset = i;
+        if i == 0 {
+            root.drive = 64.0; root.bias = 0.0; root.tone = 42.0; root.spread = 35.0; root.dynamics = 58.0;
+            root.input-level = 72.0; root.mix = 82.0; root.wet = 80.0; root.output-level = 64.0;
+            root.p-type = 0; root.oversample = true; root.soft-clip = false; root.mid-side = false; root.limiter = true;
+            eq.b1x = 0.08; eq.b1g = -3.0; eq.b2x = 0.25; eq.b2g = 4.0; eq.b3x = 0.43; eq.b3g = -1.5;
+            eq.b4x = 0.60; eq.b4g = 3.0; eq.b5x = 0.77; eq.b5g = -4.5; eq.b6x = 0.92; eq.b6g = 2.5;
+            eq.sel = 0;
+        }
+        if i == 1 {
+            root.drive = 38.0; root.bias = 5.0; root.tone = 68.0; root.spread = 62.0; root.dynamics = 46.0;
+            root.input-level = 66.0; root.mix = 74.0; root.wet = 76.0; root.output-level = 70.0;
+            root.p-type = 1; root.oversample = true; root.soft-clip = false; root.mid-side = false; root.limiter = true;
+            eq.b1x = 0.08; eq.b1g = -1.0; eq.b2x = 0.26; eq.b2g = -2.5; eq.b3x = 0.45; eq.b3g = 1.5;
+            eq.b4x = 0.64; eq.b4g = 5.5; eq.b5x = 0.80; eq.b5g = 4.0; eq.b6x = 0.93; eq.b6g = 3.0;
+            eq.sel = 3;
+        }
+        if i == 2 {
+            root.drive = 72.0; root.bias = -8.0; root.tone = 34.0; root.spread = 22.0; root.dynamics = 78.0;
+            root.input-level = 80.0; root.mix = 90.0; root.wet = 88.0; root.output-level = 60.0;
+            root.p-type = 3; root.oversample = true; root.soft-clip = true; root.mid-side = true; root.limiter = true;
+            eq.b1x = 0.09; eq.b1g = 4.5; eq.b2x = 0.24; eq.b2g = 2.5; eq.b3x = 0.42; eq.b3g = -3.0;
+            eq.b4x = 0.58; eq.b4g = -2.0; eq.b5x = 0.76; eq.b5g = 2.0; eq.b6x = 0.90; eq.b6g = 4.0;
+            eq.sel = 0;
+        }
+    }
+
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+
+        // Header — preset recall, A/B compare, bypass, help.
+        HorizontalLayout {
+            height: 34px;
+            spacing: 10px;
+            Text {
+                text: "OMNI";
+                font-family: T.sans; font-size: 16px; font-weight: 700; letter-spacing: 2.4px;
+                color: T.text; vertical-alignment: center;
+            }
+            Rectangle { width: 1px; height: 16px; background: T.outline; }
+            Text {
+                text: "FLOW / 03"; font-family: T.mono; font-size: 10px; letter-spacing: 0.8px;
+                color: T.muted; vertical-alignment: center;
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Rectangle {
+                width: 204px; height: 30px;
+                border-radius: 15px;
+                border-width: 1px;
+                border-color: T.outline;
+                background: transparent;
+                HorizontalLayout {
+                    padding-left: 3px; padding-right: 3px;
+                    spacing: 2px;
+                    KitButton { width: 24px; height: 24px; text: "<"; clicked => { root.apply-preset(mod(root.preset + 2, 3)); } }
+                    Text {
+                        text: root.preset-name; horizontal-stretch: 1; horizontal-alignment: center;
+                        font-family: T.mono; font-size: 10px; font-weight: 600; letter-spacing: 0.6px;
+                        color: T.text; vertical-alignment: center; overflow: elide;
+                    }
+                    KitButton { width: 24px; height: 24px; text: ">"; clicked => { root.apply-preset(mod(root.preset + 1, 3)); } }
+                }
+            }
+            KitToggle { width: 104px; height: 30px; label: "Bypass"; checked <=> root.bypass; }
+            KitGear { active: root.settings-open; clicked => { root.settings-open = !root.settings-open; } }
+        }
+
+        // Everything below dims on bypass — instant A/B feedback.
+        VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 14px;
+            opacity: root.bypass ? 0.35 : 1.0;
+
+            // Signal-flow stage row: INPUT → SHAPE → OUTPUT.
+            HorizontalLayout {
+                height: 226px;
+                spacing: 0px;
+
+                // 01 INPUT
+                VerticalLayout {
+                    width: 184px;
+                    padding-right: 16px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        height: 16px; spacing: 8px;
+                        Text { text: "01"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                        Text { text: "INPUT"; font-family: T.mono; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: T.text; vertical-alignment: center; }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        KitKnob {
+                            label: "GAIN"; minimum: 0.0; maximum: 100.0; default-value: 72.0;
+                            value <=> root.input-level; value-text: round(root.input-level) + " %";
+                        }
+                    }
+                    KitMeter {
+                        left: clamp(0.10 + root.drive / 140.0 + root.mix / 700.0, 0.0, 1.0);
+                        right: clamp(0.08 + root.input-level / 135.0 + root.tone / 900.0, 0.0, 1.0);
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                    HorizontalLayout {
+                        height: 20px; spacing: 6px;
+                        KitBadge { text: "STEREO"; }
+                        KitBadge { text: "64-BIT"; }
+                    }
+                }
+
+                Rectangle { width: 1px; background: T.outline; }
+
+                // 02 SHAPE
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    padding-left: 16px; padding-right: 16px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        height: 16px; spacing: 8px;
+                        Text { text: "02"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                        Text { text: "SHAPE"; font-family: T.mono; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: T.text; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Text { text: "SHIFT + DRAG FOR FINE"; font-family: T.mono; font-size: 9px; color: T.muted; vertical-alignment: center; }
+                    }
+                    HorizontalLayout {
+                        vertical-stretch: 1;
+                        alignment: space-around;
+                        spacing: 0px;
+                        KitKnob { label: "DRIVE"; minimum: 0.0; maximum: 100.0; default-value: 64.0; value <=> root.drive; value-text: round(root.drive) + " %"; }
+                        KitKnob { label: "BIAS"; minimum: -100.0; maximum: 100.0; default-value: 0.0; bipolar: true; value <=> root.bias; value-text: (root.bias >= 0 ? "+" : "") + round(root.bias) + " %"; }
+                        KitKnob { label: "TONE"; minimum: 0.0; maximum: 100.0; default-value: 42.0; value <=> root.tone; value-text: round(root.tone) + " %"; }
+                        KitKnob { label: "SPREAD"; minimum: 0.0; maximum: 100.0; default-value: 35.0; value <=> root.spread; value-text: round(root.spread) + " %"; }
+                        KitKnob { label: "DYNAMICS"; minimum: 0.0; maximum: 100.0; default-value: 58.0; value <=> root.dynamics; value-text: round(root.dynamics) + " %"; }
+                    }
+                    HorizontalLayout {
+                        height: 28px; spacing: 8px;
+                        Text { text: "CHARACTER"; width: 78px; font-family: T.mono; font-size: 9px; letter-spacing: 1.0px; color: T.muted; vertical-alignment: center; }
+                        KitButton { text: "CLEAN"; horizontal-stretch: 1; checked: root.p-type == 0; clicked => { root.p-type = 0; } }
+                        KitButton { text: "WARM"; horizontal-stretch: 1; checked: root.p-type == 1; clicked => { root.p-type = 1; } }
+                        KitButton { text: "DRIVE"; horizontal-stretch: 1; checked: root.p-type == 2; clicked => { root.p-type = 2; } }
+                        KitButton { text: "CRUSH"; horizontal-stretch: 1; checked: root.p-type == 3; clicked => { root.p-type = 3; } }
+                    }
+                }
+
+                Rectangle { width: 1px; background: T.outline; }
+
+                // 03 OUTPUT
+                VerticalLayout {
+                    width: 184px;
+                    padding-left: 16px;
+                    spacing: 4px;
+                    HorizontalLayout {
+                        height: 16px; spacing: 8px;
+                        Text { text: "03"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                        Text { text: "OUTPUT"; font-family: T.mono; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: T.text; vertical-alignment: center; }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        KitKnob {
+                            label: "LEVEL"; minimum: 0.0; maximum: 100.0; default-value: 64.0;
+                            value <=> root.output-level; value-text: round(root.output-level) + " %";
+                        }
+                    }
+                    KitSlider { label: "MIX"; default-value: 82.0; value <=> root.mix; value-text: round(root.mix) + " %"; }
+                    KitSlider { label: "WET"; default-value: 80.0; value <=> root.wet; value-text: round(root.wet) + " %"; }
+                }
+            }
+
+            Rectangle { height: 1px; background: T.outline; }
+
+            // 04 DIGITAL EQ + 05 SESSION
+            HorizontalLayout {
+                vertical-stretch: 1;
+                spacing: 0px;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    HorizontalLayout {
+                        height: 22px; spacing: 8px;
+                        Text { text: "04"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                        Text { text: "DIGITAL EQ"; font-family: T.mono; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: T.text; vertical-alignment: center; }
+                        Text { text: "DRAG DOTS · X = FREQ · Y = GAIN"; font-family: T.mono; font-size: 9px; color: T.muted; vertical-alignment: center; }
+                        Rectangle { horizontal-stretch: 1; }
+                        Rectangle {
+                            width: 128px; height: 22px; border-radius: 11px;
+                            border-width: 1px; border-color: T.outline-hi;
+                            background: rgba(255, 255, 255, 0.05);
+                            Text {
+                                x: 11px; y: 0px; height: parent.height;
+                                text: "B" + (eq.sel + 1) + "  ·  " + eq.sel-gain-text;
+                                font-family: T.mono; font-size: 10px; font-weight: 600; color: T.text;
+                                vertical-alignment: center;
+                            }
+                        }
+                        KitButton {
+                            text: "Flat"; width: 50px; height: 22px;
+                            clicked => {
+                                eq.b1g = 0.0; eq.b2g = 0.0; eq.b3g = 0.0;
+                                eq.b4g = 0.0; eq.b5g = 0.0; eq.b6g = 0.0;
+                            }
+                        }
+                    }
+                    eq := KitEq { vertical-stretch: 1; }
+                }
+
+                Rectangle { width: 1px; background: T.outline; }
+
+                VerticalLayout {
+                    width: 284px;
+                    padding-left: 16px;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        height: 18px; spacing: 8px;
+                        Text { text: "05"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                        Text { text: "SESSION"; font-family: T.mono; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: T.text; vertical-alignment: center; }
+                    }
+                    KitToggle { label: "Oversampling 4x"; checked <=> root.oversample; }
+                    KitToggle { label: "Soft clip"; checked <=> root.soft-clip; }
+                    KitToggle { label: "Mid / Side"; checked <=> root.mid-side; }
+                    KitToggle { label: "Limiter -1 dBTP"; checked <=> root.limiter; }
+                    Rectangle { height: 1px; background: T.outline; }
+                    HorizontalLayout {
+                        height: 28px; spacing: 8px;
+                        KitButton {
+                            text: "Reset all to INIT";
+                            horizontal-stretch: 1;
+                            clicked => { root.apply-preset(0); }
+                        }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                    HorizontalLayout {
+                        height: 20px; spacing: 6px;
+                        KitBadge { text: "v1.0"; }
+                        KitBadge { text: "bxtrxyxl"; }
+                    }
+                }
+            }
+        }
+
+        // Footer legend + signal flow.
+        HorizontalLayout {
+            height: 22px;
+            spacing: 10px;
+            Text { text: "SIGNAL FLOW"; font-family: T.mono; font-size: 9px; letter-spacing: 1.0px; color: T.muted; vertical-alignment: center; }
+            Text { text: "INPUT  →  SHAPE  →  EQ  →  OUTPUT"; font-family: T.mono; font-size: 9px; letter-spacing: 0.6px; color: T.text; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; }
+            Text { text: "SHIFT + DRAG = FINE   ·   DOUBLE-CLICK = RESET   ·   GEAR = HELP"; font-family: T.mono; font-size: 9px; color: T.muted; vertical-alignment: center; }
+        }
+    }
+
+    if root.settings-open : Rectangle {
+        x: 0px; y: 0px; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.82);
+        TouchArea { width: 100%; height: 100%; clicked => { root.settings-open = false; } }
+        Rectangle {
+            x: (parent.width - 392px) / 2;
+            y: (parent.height - 288px) / 2;
+            width: 392px; height: 288px;
+            background: T.bg;
+            border-radius: T.r-lg;
+            border-width: 1px;
+            border-color: T.outline-hi;
+            TouchArea { width: 100%; height: 100%; }
+            VerticalLayout {
+                padding: 18px; spacing: 10px;
+                HorizontalLayout {
+                    height: 26px; spacing: 8px;
+                    Text { text: "FLOW / HELP & SETTINGS"; horizontal-stretch: 1; font-family: T.mono; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: T.text; vertical-alignment: center; }
+                    KitButton { text: "Done"; width: 56px; height: 24px; clicked => { root.settings-open = false; } }
+                }
+                Rectangle { height: 1px; background: T.outline; }
+                HorizontalLayout {
+                    height: 16px; spacing: 12px;
+                    Text { text: "DRAG"; width: 96px; font-family: T.mono; font-size: 10px; font-weight: 600; color: T.text; vertical-alignment: center; }
+                    Text { text: "Vertical drag adjusts knobs, sliders and EQ dots."; horizontal-stretch: 1; font-family: T.sans; font-size: 10px; color: T.muted; vertical-alignment: center; overflow: elide; }
+                }
+                HorizontalLayout {
+                    height: 16px; spacing: 12px;
+                    Text { text: "SHIFT + DRAG"; width: 96px; font-family: T.mono; font-size: 10px; font-weight: 600; color: T.text; vertical-alignment: center; }
+                    Text { text: "Fine adjustment on every knob."; horizontal-stretch: 1; font-family: T.sans; font-size: 10px; color: T.muted; vertical-alignment: center; overflow: elide; }
+                }
+                HorizontalLayout {
+                    height: 16px; spacing: 12px;
+                    Text { text: "DOUBLE-CLICK"; width: 96px; font-family: T.mono; font-size: 10px; font-weight: 600; color: T.text; vertical-alignment: center; }
+                    Text { text: "Reset a knob, slider or EQ dot to default."; horizontal-stretch: 1; font-family: T.sans; font-size: 10px; color: T.muted; vertical-alignment: center; overflow: elide; }
+                }
+                HorizontalLayout {
+                    height: 16px; spacing: 12px;
+                    Text { text: "EQ DOT"; width: 96px; font-family: T.mono; font-size: 10px; font-weight: 600; color: T.text; vertical-alignment: center; }
+                    Text { text: "Drag horizontally for frequency, vertically for gain."; horizontal-stretch: 1; font-family: T.sans; font-size: 10px; color: T.muted; vertical-alignment: center; overflow: elide; }
+                }
+                HorizontalLayout {
+                    height: 16px; spacing: 12px;
+                    Text { text: "PRESETS"; width: 96px; font-family: T.mono; font-size: 10px; font-weight: 600; color: T.text; vertical-alignment: center; }
+                    Text { text: "Arrow pill recalls presets. Bypass = dry compare."; horizontal-stretch: 1; font-family: T.sans; font-size: 10px; color: T.muted; vertical-alignment: center; overflow: elide; }
+                }
+                Rectangle { vertical-stretch: 1; }
+                Rectangle { height: 1px; background: T.outline; }
+                HorizontalLayout {
+                    height: 18px; spacing: 8px;
+                    Text { text: "by bxtrxyxl"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                    Text { text: "v0.1.0"; font-family: T.mono; font-size: 10px; color: T.muted; vertical-alignment: center; }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text { text: "OMNI / FLOW 03"; font-family: T.mono; font-size: 9px; letter-spacing: 0.8px; color: T.muted; vertical-alignment: center; }
+                }
+            }
+        }
+    }
+}

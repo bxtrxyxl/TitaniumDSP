@@ -1,31 +1,34 @@
-// Minimal outlined button with optional active (selected) state.
+// Ghost Precision pill button with optional selected state.
 
 import { OledTheme } from "theme.slint";
 
 export component OledButton inherits Rectangle {
-    in-out property <bool> checked: false;
     in property <string> text: "";
-    in property <color> accent: OledTheme.accent;
+    in property <bool> checked: false;
 
     callback clicked();
 
     height: 26px;
-    background: root.checked ? root.accent : OledTheme.surface-2;
-    border-radius: OledTheme.radius-sm;
+    border-radius: 13px;
+    background: root.checked ? OledTheme.text : (touch.has-hover ? rgba(255, 255, 255, 0.07) : transparent);
     border-width: 1px;
-    border-color: root.checked ? root.accent : (touch.has-hover ? OledTheme.outline-active : OledTheme.outline);
+    border-color: root.checked ? OledTheme.text : (touch.has-hover ? OledTheme.outline-hi : OledTheme.outline);
+    animate background { duration: 130ms; easing: ease-out; }
+    animate border-color { duration: 130ms; easing: ease-out; }
 
     Text {
         width: parent.width;
         height: parent.height;
         text: root.text;
-        font-family: OledTheme.font-sans;
-        font-size: OledTheme.font-label;
+        font-family: OledTheme.sans;
+        font-size: 10px;
         font-weight: 600;
-        color: root.checked ? OledTheme.accent-contrast : OledTheme.text;
+        letter-spacing: 0.6px;
+        color: root.checked ? OledTheme.bg : OledTheme.text;
         horizontal-alignment: center;
         vertical-alignment: center;
         overflow: elide;
+        animate color { duration: 130ms; easing: ease-out; }
     }
 
     touch := TouchArea {
